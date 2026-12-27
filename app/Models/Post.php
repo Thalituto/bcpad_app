@@ -84,6 +84,32 @@ class Post extends Model
     }
 
     /**
+     * Temps de lecture estimé (en minutes, base 200 mots/minute).
+     */
+    public function readingTime(): int
+    {
+        $text = trim(strip_tags($this->contentHtml()));
+        $words = preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return max(1, (int) ceil(count($words) / 200));
+    }
+
+    /**
+     * Initiales de l'auteur (pour l'avatar).
+     */
+    public function authorInitials(): string
+    {
+        $parts = preg_split('/\s+/u', trim($this->authorName()), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $initials = '';
+
+        foreach (array_slice($parts, 0, 2) as $part) {
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+
+        return $initials !== '' ? $initials : 'B';
+    }
+
+    /**
      * Extrait texte brut du contenu, tronqué à la longueur demandée.
      */
     public function excerpt(int $length = 100): string

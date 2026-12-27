@@ -14,7 +14,6 @@
 
 @push('head_scripts')
 @verbatim
-<script src="/assets/js/services.js"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 @endverbatim
@@ -37,7 +36,7 @@
     
      <div class="slider-area ">
             <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center" data-background="/assets/img/hero/Industries_hero.jpg">
+            <div class="single-slider slider-height2 d-flex align-items-center">
                 <div class="container">
                     <div class="row">
                         <div class="col-xl-12">
@@ -90,7 +89,7 @@
 
     <!-- ================ presentation section end ================= -->
     <!-- Want To Work Start -->
-   <div class="wantToWork-area w-padding">
+   <div class="wantToWork-area w-padding m-projects">
             <div class="container">
  <div class="row">
   <div class="col-md-12">

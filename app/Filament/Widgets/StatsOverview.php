@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\VisitCounter;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -19,6 +20,7 @@ class StatsOverview extends StatsOverviewWidget
         $drafts = Post::query()->where('published', false)->count();
         $unread = Message::query()->unread()->count();
         $users = User::query()->count();
+        $visits = app(VisitCounter::class)->current();
 
         return [
             Stat::make('Articles publiés', $published)
@@ -36,6 +38,11 @@ class StatsOverview extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedUsers)
                 ->icon(Heroicon::OutlinedUsers)
                 ->color('info'),
+            Stat::make('Visites', number_format($visits, 0, ',', ' '))
+                ->description('Depuis la mise en ligne')
+                ->descriptionIcon(Heroicon::OutlinedEye)
+                ->icon(Heroicon::OutlinedEye)
+                ->color('gray'),
         ];
     }
 }

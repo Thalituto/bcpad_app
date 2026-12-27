@@ -79,6 +79,25 @@ class ContactFormTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_contact_form_is_rate_limited_after_five_submissions_per_minute(): void
+    {
+        Mail::fake();
+
+        $payload = [
+            'name' => 'Visiteur répété',
+            'email' => 'visiteur@example.com',
+            'subject' => 'Question',
+            'message' => 'Bonjour, voici une question pour le BCPAD.',
+        ];
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post('/contact', $payload)->assertRedirect();
+        }
+
+        $this->post('/contact', $payload)->assertStatus(429);
+        $this->assertDatabaseCount('messages', 5);
+    }
+
     public function test_contact_form_rejects_invalid_email_and_honeypot(): void
     {
         Mail::fake();

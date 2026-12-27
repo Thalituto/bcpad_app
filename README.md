@@ -23,19 +23,19 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, messages) |
 | `app/Mail/NewContactMessage.php` | Notification e-mail d'un nouveau message de contact |
 | `app/Console/Commands/ImportLegacyContent.php` | Import des comptes et articles depuis la base legacy |
-| `app/Services/VisitCounter.php` | Compteur de visites (`storage/app/compteur_visites.txt`) |
-| `app/Filament/Resources/` | Backoffice : Articles, Messages, Utilisateurs, Vidéos, Journal d'activité |
-| `app/Filament/Pages/ManageSettings.php` | Réglages du site (destinataire du formulaire de contact) |
+| `app/Services/VisitCounter.php` | Compteur de visites (`storage/app/compteur_visites.txt`), affiché uniquement dans le tableau de bord admin |
+| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Messages, Utilisateurs, Vidéos, Journal d'activité |
+| `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête + destinataire du formulaire de contact) |
 | `app/Filament/Widgets/StatsOverview.php` | Indicateurs du tableau de bord |
 | `resources/views/layouts/app.blade.php` | Layout unique du site public |
-| `resources/views/partials/` | `topbar`, `footer`, `styles`, `scripts` |
+| `resources/views/partials/` | `topbar`, `footer`, `styles`, `scripts`, `gallery`, `lightbox` |
 | `resources/views/pages/` | 20 pages éditoriales figées + `home`, `blog`, `post`, `contact` |
 | `resources/views/emails/contact-message.blade.php` | Gabarit de l'e-mail de notification |
 | `resources/views/errors/404.blade.php` | Page 404 |
-| `public/assets`, `public/assetsgallery`, `public/img` | Ressources du site (mêmes URLs qu'avant) |
+| `public/assets`, `public/assetsgallery`, `public/img` | Ressources du site (mêmes URLs qu'avant) ; `assets/css/modern.css` et `assets/js/modern.js` portent le design moderne (en-tête, héros, accueil, actualités, article, galeries) |
 | `public/img/posts/` | Images des articles (upload du backoffice) |
 | `legacy/` | Ancien site PHP natif et anciens backoffs (`bcpadmin`, `adminbcall`), conservés pour référence uniquement — **ne pas exécuter en production** |
-| `tests/Feature/` | 57 tests : pages publiques, blog, redirections, contact, backoffice |
+| `tests/Feature/` | 68 tests : pages publiques, blog, redirections, contact, galeries, backoffice |
 
 ## URLs publiques
 
@@ -61,16 +61,18 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 | Ressource | Administrateur | Modérateur |
 |---|---|---|
 | Tableau de bord (statistiques) | ✅ | ✅ |
+| Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
 | Articles : créer, modifier | ✅ | ✅ |
 | Articles : supprimer | ✅ | ❌ |
 | Messages de contact : consulter (l'ouverture marque comme lu) | ✅ | ✅ |
 | Messages de contact : supprimer | ✅ | ❌ |
 | Vidéos (liste gérée depuis l'admin) | ✅ | ❌ |
 | Utilisateurs (création, rôles, mots de passe) | ✅ | ❌ |
-| Réglages du site (e-mail destinataire du contact) | ✅ | ❌ |
+| Réglages du site (téléphone, e-mail et horaires de l'en-tête ; e-mail destinataire du contact) | ✅ | ❌ |
 | Journal d'activité | ✅ | ❌ |
 
-- **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut).
+- **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage (glisser-déposer) et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
+- **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, messages) ainsi que les messages reçus/lus.
 - Un utilisateur ne peut pas supprimer son propre compte ni retirer son propre rôle d'administrateur.
@@ -100,6 +102,16 @@ php artisan test --compact
 vendor/bin/pint --format agent
 ```
 
+## Site public — design moderne
+
+- **En-tête** : barre d'informations (téléphone, e-mail, horaires) paramétrable dans l'admin ; menu avec survol uniforme (pilule orange de même taille pour tous les items) et sous-menus arrondis.
+- **Héros** : carrousel de la page d'accueil piloté par les slides de l'admin ; pages intérieures avec bandeau dégradé bleu nuit/orange (l'ancienne photo `Industries_hero.jpg` n'est plus utilisée).
+- **Accueil** : cartes de services, actualités en cartes compactes (image à gauche), galerie de réalisations, vidéo (vignette cliquable vers YouTube), mission du BCPAD et chiffres clés.
+- **Actualités** : article à la une + grille de cartes, pagination moderne ; page article avec photo entière (non recadrée) et visionneuse plein écran au clic, partage, articles associés.
+- **Galeries** : `/galerie`, `/tep` et `/loi-organique` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile). Photos des pages Présentation, Historique, Personnel et Maître d'œuvre modernisées (coins arrondis, grille responsive).
+- **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
+- **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
+
 ## Notes de migration
 
 - Les comptes `admins` sont importés dans `users` (rôles `admin` / `modo`), mots de passe hachés (bcrypt).
@@ -107,6 +119,7 @@ vendor/bin/pint --format agent
 - Les pages de `Pages/` contenaient chacune un document HTML complet : le layout Blade unique charge désormais une seule fois les CSS/JS communs ; les CSS/JS spécifiques restent poussés par page, dans le même ordre de cascade qu'à l'origine.
 - Rendu public vérifié page par page par captures Playwright avant/après : hauteurs identiques sur les 24 pages inchangées ; la page Contact gagne le formulaire réactivé.
 - Le formulaire de contact est protégé par CSRF, pot de miel, limitation à 5 envois/minute par IP et validation serveur.
+- Les pages orphelines `services`, `activites` et `realisation` (non liées dans le menu) sont restées telles quelles pour le moment.
 
 ## Déploiement o2switch (à venir)
 

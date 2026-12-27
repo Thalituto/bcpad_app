@@ -32,8 +32,8 @@
                                    <p> Siège Social : Kongo Central  <br> 74 S.U du plan cadastral, 
                                        en diagonale de l’hôpital IME, Cité de Kimpese, Territoire de Songololo</p>
                                    </li>
-                                   <li><a href="#">Tél. (+243) 81 51 26 433/0974191243</a></li>
-                                   <li><a href="#"></a>E-mail : bcpad_cec@yahoo.fr  </li>
+                                   <li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $siteInfo['phone']) }}">Tél. {{ $siteInfo['phone'] }}</a></li>
+                                   <li><a href="mailto:{{ $siteInfo['email'] }}">E-mail : {{ $siteInfo['email'] }}</a></li>
                                </ul>
                            </div>
                        </div>
@@ -105,7 +105,6 @@
                            
                     
 
-                               <strong style="font-size:25px">{{ $visitCount }} visites.</strong>
    
                            </div>
                        </div>

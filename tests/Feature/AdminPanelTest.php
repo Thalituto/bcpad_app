@@ -6,13 +6,16 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Messages\Pages\ViewMessage;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\PostResource;
+use App\Filament\Resources\Slides\Pages\CreateSlide;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
+use App\Filament\Widgets\StatsOverview;
 use App\Models\Activity;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\Slide;
 use App\Models\User;
 use App\Models\Video;
 use Filament\Facades\Filament;
@@ -66,6 +69,8 @@ class AdminPanelTest extends TestCase
             '/admin',
             '/admin/posts',
             '/admin/posts/create',
+            '/admin/slides',
+            '/admin/slides/create',
             '/admin/messages',
             '/admin/users',
             '/admin/users/create',
@@ -99,6 +104,7 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/messages')->assertOk();
 
         $this->get('/admin/users')->assertForbidden();
+        $this->get('/admin/slides')->assertForbidden();
         $this->get('/admin/videos')->assertForbidden();
         $this->get('/admin/activities')->assertForbidden();
         $this->get('/admin/reglages')->assertForbidden();
@@ -229,6 +235,70 @@ class AdminPanelTest extends TestCase
             ->fillForm(['contact_email' => 'pas-un-email'])
             ->call('save')
             ->assertHasFormErrors(['contact_email']);
+    }
+
+    public function test_admin_can_update_header_contact_information_and_site_displays_it(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm([
+                'phone' => '+243 99 00 00 000',
+                'header_email' => 'info@bcpad.test',
+                'opening_hours' => 'Lundi - Vendredi : 9h00 - 17h00',
+                'contact_email' => 'contact@bcpad.test',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('+243 99 00 00 000', Setting::get('phone'));
+        $this->assertSame('info@bcpad.test', Setting::get('header_email'));
+        $this->assertSame('Lundi - Vendredi : 9h00 - 17h00', Setting::get('opening_hours'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('+243 99 00 00 000')
+            ->assertSee('info@bcpad.test')
+            ->assertSee('Lundi - Vendredi : 9h00 - 17h00');
+    }
+
+    public function test_dashboard_widget_displays_visit_counter(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(StatsOverview::class)
+            ->assertOk()
+            ->assertSee('Visites')
+            ->assertSee('Articles publiés');
+    }
+
+    public function test_admin_can_create_a_home_slide(): void
+    {
+        Storage::fake('uploads');
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreateSlide::class)
+            ->fillForm([
+                'title' => 'Nouveau slide',
+                'subtitle' => 'Un sous-titre de présentation.',
+                'image' => UploadedFile::fake()->image('slide.jpg', 1600, 900),
+                'position' => 0,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $slide = Slide::query()->sole();
+
+        $this->assertSame('Nouveau slide', $slide->title);
+        $this->assertTrue($slide->is_active);
+        $this->assertStringStartsWith('assets/img/slide/', $slide->image);
+        Storage::disk('uploads')->assertExists($slide->image);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Nouveau slide')
+            ->assertSee('Un sous-titre de présentation.');
     }
 
     public function test_opening_a_message_marks_it_as_read_and_logs_it(): void

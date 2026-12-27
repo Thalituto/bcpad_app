@@ -1,5 +1,7 @@
 $(document).ready(function(){
-    
+    // Certaines pages (galerie) rechargent une autre copie de jQuery sans les plugins.
+    if (!jQuery.validator) { return; }
+
     (function($) {
         "use strict";
 

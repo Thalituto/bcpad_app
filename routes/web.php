@@ -8,20 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Routes publiques
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/index.php', [LegacyRedirectController::class, 'handle'])->name('legacy.redirect');
-Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.send');
-
-Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
-Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
-
-/*
-|--------------------------------------------------------------------------
-| Pages éditoriales (vues Blade figées)
+| Pages éditoriales (vues Blade)
 |--------------------------------------------------------------------------
 | Clé = nom de la vue dans resources/views/pages, valeur = segment d'URL.
 */
@@ -49,6 +36,25 @@ $staticPages = [
     'contact' => 'contact',
 ];
 
-foreach ($staticPages as $key => $uri) {
-    Route::view('/'.$uri, 'pages.'.$key, ['page' => $key])->name('pages.'.$key);
-}
+/*
+|--------------------------------------------------------------------------
+| Routes publiques (limitées à 180 requêtes/minute par IP)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('throttle:public-site')->group(function () use ($staticPages): void {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/index.php', [LegacyRedirectController::class, 'handle'])->name('legacy.redirect');
+
+    Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
+    Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
+
+    foreach ($staticPages as $key => $uri) {
+        Route::view('/'.$uri, 'pages.'.$key, ['page' => $key])->name('pages.'.$key);
+    }
+
+    // Formulaire de contact : 5 envois par minute et par IP.
+    Route::post('/contact', [ContactController::class, 'store'])
+        ->middleware('throttle:contact')
+        ->name('contact.send');
+});

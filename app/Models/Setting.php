@@ -36,4 +36,18 @@ class Setting extends Model
     {
         return static::get('contact_email') ?: config('bcpad.contact_email');
     }
+
+    /**
+     * Coordonnées affichées dans l'en-tête et le pied de page du site.
+     *
+     * @return array{phone: string, email: string, hours: string}
+     */
+    public static function siteInfo(): array
+    {
+        return [
+            'phone' => (string) (static::get('phone') ?: config('bcpad.site.phone')),
+            'email' => (string) (static::get('header_email') ?: config('bcpad.site.email')),
+            'hours' => (string) (static::get('opening_hours') ?: config('bcpad.site.opening_hours')),
+        ];
+    }
 }

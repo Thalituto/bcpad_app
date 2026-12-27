@@ -1,343 +1,107 @@
 @extends('layouts.app', ['page' => 'blog'])
 
-@section('title', 'BCPAD - Actualités')
+@section('title', 'Actualités - BCPAD')
 
-@push('styles')
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@verbatim
-<style>
-        .single-david {
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            height: 100%;
-            margin-bottom: 30px;
-        }
-        
-        .single-david:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-        }
-        
-        .blog_item_img {
-            height: 200px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .blog_item_img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-        
-        .single-david:hover .blog_item_img img {
-            transform: scale(1.05);
-        }
-        
-        .blog_details {
-            padding: 20px;
-        }
-        
-        .blog_details h2 {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 12px;
-            line-height: 1.4;
-            color: #2c3e50;
-            height: 50px;
-            overflow: hidden;
-        }
-        
-        .blog_details p {
-            color: #555;
-            font-size: 14px;
-            line-height: 1.6;
-            padding-top:5px;
-            height: 115px;
-        }
-        
-        .d-btn {
-            display: inline-block;
-            color: #3498db;
-            padding: 6px 12px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 13px;
-            transition: all 0.3s ease;
-            margin-top: 0px;
-        }
-        
-        .d-btn:hover {
-            color: #2980b9;
-            text-decoration: underline;
-        }
-        
-        .blog-info-link {
-            list-style: none;
-            padding: 10px;
-            margin: 15px 0 0 0;
-            display: flex;
-            flex-wrap: wrap;     
-            flex-direction:column; 
-            border-top: 1px solid #eee;
-            padding-top: 15px;
-        }
-        
-        .blog-info-link li {
-            margin-right: 0px;
-            font-size: 12px;
-            color: #7f8c8d;
-        }
-        
-        .blog-info-link a {
-            color: #7f8c8d;
-            text-decoration: none;
-        }
-        
-        .blog-info-link a:hover {
-            color: #3498db;
-        }
-        
-        .blog-info-link i {
-            margin-right: 5px;
-        }
-        
-        /* Pagination améliorée */
-        .pagination-container {
-            margin-top: 50px;
-            display: flex;
-            justify-content: center;
-        }
-        
-        .pagination {
-            margin: 0;
-        }
-        
-        .page-item {
-            margin: 0 5px;
-        }
-        
-        .page-item.active .page-link {
-            background-color: #f27420;
-            border-color: #f27420;
-            color: white;
-        }
-        
-        .page-link {
-            color: #343a40;
-            padding: 8px 16px;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .page-link:hover {
-            background-color: #f8f9fa;
-            color: #f27420;
-            border-color: #ddd;
-        }
-        
-        /* Ajustement pour 3-4 cartes par ligne */
-        .card-column {
-            flex: 0 0 33.333333%;
-            max-width: 33.333333%;
-            padding: 15px 15px;
-        }
-        
-        /* Responsive */
-        @media (min-width: 1200px) {
-            .card-column {
-                flex: 0 0 25%;
-                max-width: 25%;
-            }
-        }
-        
-        @media (max-width: 992px) {
-            .card-column {
-                flex: 0 0 50%;
-                max-width: 50%;
-            }
-            
-            .blog_details h2 {
-                height: auto;
-            }
-            
-            .blog_details p {
-                height: auto;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .card-column {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-            
-            .blog_details {
-                padding: 15px;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .blog_item_img {
-                height: 180px;
-            }
-            
-            .blog-info-link {
-                flex-direction: column;
-            }
-            
-            .blog-info-link li {
-                margin-bottom: 5px;
-            }
-        }
-        
-        /* Correction pour le header */
-        .slider-area {
-            position: relative;
-        }
-        
-        .single-slider {
-            background-size: cover;
-            background-position: center;
-            height: 400px;
-            display: flex;
-            align-items: center;
-        }
-        
-        .hero-cap h2 {
-            color: white;
-            font-size: 48px;
-            font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-    </style>
-@endverbatim
-@endpush
+@section('description', "Toute l'actualité du BCPAD : activités, réalisations et temps forts sur le terrain.")
 
 @section('content')
-<!-- Preloader -->
-    <div id="preloader">
-        <div class="loader"></div>
-    </div>
-
-    <main>
-        <!-- slider Area Start-->
-        <div class="slider-area">
-            <div class="single-slider slider-height2 d-flex align-items-center" style="background-image: url('/assets/img/hero/Industries_hero.jpg')">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>Actualités</h2>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Actualités</span>
+            </nav>
+            <h1>Actualités</h1>
+            <p>Activités, réalisations et temps forts du BCPAD sur le terrain.</p>
         </div>
-        <!-- slider Area End-->
+    </section>
 
-        <!--================Blog Area =================-->
-        <section class="blog_area section-padding">
-            <div class="david-droga-area">
-                <div class="container">
-                    <div class="row">
-                        @php
-    $currentPage = $posts->currentPage();
-    $totalPages = $posts->lastPage();
-@endphp
-@foreach ($posts as $post)
-                        <div class="col-xl-3 col-lg-4 col-md-6">
-                            <!-- single-david -->
-                            <div class="single-david">
-                                <div class="blog_item_img">
-                                    <img class="card-img rounded-0" src="/img/posts/{{ $post->image }}" alt="{{ $post->title }}">
-                                </div>
-                                <div class="blog_details">
-                                    <h2>{{ $post->title }}</h2>
-                                    <p>
-                                        {{ $post->excerpt(100) }}...
-                                        <br>
-                                        <a href="{{ route('actualites.show', $post) }}" class="d-btn">Voir plus</a>
-                                    </p>
-                                    <ul class="blog-info-link">
-                                        <li><i class="fa fa-user"></i> BCPAD</li>
-                                        <li><i class="fa fa-clock"></i> Le {{ $post->published_at->format('d/m/Y à H:i') }}</li>
-                                    </ul>
-                                </div>
-                            </div>
+    <section class="m-section m-news-page">
+        <div class="container">
+            @if ($posts->isEmpty())
+                <div class="m-empty-state">
+                    <h2>Aucune actualité pour le moment</h2>
+                    <p>Les prochains articles publiés apparaîtront ici.</p>
+                    <a href="{{ route('home') }}" class="m-btn m-btn--primary">Retour à l'accueil</a>
+                </div>
+            @else
+                @php
+                    $featured = $posts->first();
+                    $currentPage = $posts->currentPage();
+                    $totalPages = $posts->lastPage();
+                @endphp
+
+                {{-- Article à la une --}}
+                <article class="m-featured">
+                    <a class="m-featured__media" href="{{ route('actualites.show', $featured) }}" tabindex="-1" aria-hidden="true">
+                        <img src="/img/posts/{{ $featured->image }}" alt="" loading="eager">
+                    </a>
+                    <div class="m-featured__body">
+                        <span class="m-tag">À la une</span>
+                        <div class="m-meta">
+                            <span><i class="fa fa-calendar"></i> {{ $featured->published_at?->format('d/m/Y') }}</span>
+                            <span><i class="fa fa-user"></i> {{ $featured->authorName() }}</span>
+                            <span><i class="fa fa-clock"></i> {{ $featured->readingTime() }} min de lecture</span>
                         </div>
+                        <h2><a href="{{ route('actualites.show', $featured) }}">{{ $featured->title }}</a></h2>
+                        <p>{{ $featured->excerpt(230) }}</p>
+                        <a href="{{ route('actualites.show', $featured) }}" class="m-btn m-btn--primary">Lire l’article</a>
+                    </div>
+                </article>
+
+                {{-- Derniers articles --}}
+                @if ($posts->count() > 1)
+                    <div class="row m-news-grid">
+                        @foreach ($posts->skip(1) as $post)
+                            <div class="col-lg-4 col-md-6 d-flex">
+                                <article class="m-post-card">
+                                    <a class="m-post-card__media" href="{{ route('actualites.show', $post) }}" tabindex="-1" aria-hidden="true">
+                                        <img src="/img/posts/{{ $post->image }}" alt="" loading="lazy">
+                                    </a>
+                                    <div class="m-post-card__body">
+                                        <div class="m-meta">
+                                            <span><i class="fa fa-calendar"></i> {{ $post->published_at?->format('d/m/Y') }}</span>
+                                            <span><i class="fa fa-clock"></i> {{ $post->readingTime() }} min</span>
+                                        </div>
+                                        <h3><a href="{{ route('actualites.show', $post) }}">{{ $post->title }}</a></h3>
+                                        <p>{{ $post->excerpt(115) }}</p>
+                                        <a href="{{ route('actualites.show', $post) }}" class="m-link m-link--arrow">Lire l’article <i class="ti-arrow-right"></i></a>
+                                    </div>
+                                </article>
+                            </div>
                         @endforeach
                     </div>
-                    
-                    <!-- Pagination -->
-                    @if ($totalPages > 1)
-                    <div class="pagination-container">
-                        <nav aria-label="Page navigation">
-                            <ul class="pagination">
-                                @if ($currentPage > 1)
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $posts->previousPageUrl() }}" aria-label="Précédent">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </li>
-                                @endif
+                @endif
 
-                                @php
-                                    $startPage = max(1, $currentPage - 2);
-                                    $endPage = min($totalPages, $startPage + 4);
+                {{-- Pagination --}}
+                @if ($totalPages > 1)
+                    <nav class="m-pagination" aria-label="Pagination des actualités">
+                        @if ($currentPage > 1)
+                            <a class="m-pagination__btn" href="{{ $posts->previousPageUrl() }}" aria-label="Page précédente" rel="prev"><i class="ti-arrow-left"></i></a>
+                        @endif
 
-                                    if ($endPage - $startPage < 4) {
-                                        $startPage = max(1, $endPage - 4);
-                                    }
-                                @endphp
+                        @php
+                            $startPage = max(1, $currentPage - 2);
+                            $endPage = min($totalPages, $startPage + 4);
 
-                                @for ($i = $startPage; $i <= $endPage; $i++)
-                                <li class="page-item {{ $i == $currentPage ? 'active' : '' }}">
-                                    <a class="page-link" href="{{ $posts->url($i) }}">{{ $i }}</a>
-                                </li>
-                                @endfor
+                            if ($endPage - $startPage < 4) {
+                                $startPage = max(1, $endPage - 4);
+                            }
+                        @endphp
 
-                                @if ($currentPage < $totalPages)
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $posts->nextPageUrl() }}" aria-label="Suivant">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
-                                </li>
-                                @endif
-                            </ul>
-                        </nav>
-                    </div>
-                    @endif
-                </div>
-            </div>
-        </section>
-        <!--================Blog Area =================-->
-    </main>
+                        @for ($i = $startPage; $i <= $endPage; $i++)
+                            <a class="m-pagination__btn{{ $i === $currentPage ? ' is-active' : '' }}" href="{{ $posts->url($i) }}" @if ($i === $currentPage) aria-current="page" @endif>{{ $i }}</a>
+                        @endfor
 
-    <!-- JS here -->
-    <!-- Chargement unique de jQuery et Bootstrap -->
+                        @if ($currentPage < $totalPages)
+                            <a class="m-pagination__btn" href="{{ $posts->nextPageUrl() }}" aria-label="Page suivante" rel="next"><i class="ti-arrow-right"></i></a>
+                        @endif
+                    </nav>
+                @endif
+            @endif
+        </div>
+    </section>
+</main>
 @endsection
-
-@push('scripts')
-@verbatim
-<script>
-        // Préloader
-        $(window).on('load', function() {
-            $('#preloader').fadeOut('slow', function() {
-                $(this).remove();
-            });
-        });
-    </script>
-@endverbatim
-@endpush

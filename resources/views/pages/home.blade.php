@@ -1,503 +1,245 @@
 @extends('layouts.app', ['page' => 'home'])
 
-@push('vendor_styles')
-<link rel="stylesheet" href="/assetsgallery/web/assets/mobirise-icons/mobirise-icons.css">
-<link rel="stylesheet" href="/assetsgallery/tether/tether.min.css">
-<link rel="stylesheet" href="/assetsgallery/bootstrap/css/bootstrap.min.css">
-<link rel="stylesheet" href="/assetsgallery/bootstrap/css/bootstrap-grid.min.css">
-<link rel="stylesheet" href="/assetsgallery/bootstrap/css/bootstrap-reboot.min.css">
-<link rel="stylesheet" href="/assetsgallery/theme/css/style.css">
-<link rel="stylesheet" href="/assetsgallery/gallery/style.css">
-<link rel="stylesheet" href="/assetsgallery/mobirise/css/mbr-additionals.css" type="text/css">
-@endpush
-
 @push('styles')
 <link rel="stylesheet" href="/assets/css/activites.css">
 <link rel="stylesheet" href="/assets/css/gallery.css">
-@verbatim
-<style>
-        
-        
-            a:hover{color:#f27420}
-        
-        </style>
-@endverbatim
 @endpush
 
 @section('content')
-<!-- ANIMATION Preloader Start -->
-    <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="/assets/img/logo/CEC.jpg" alt=""> 
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Preloader Start -->
-
-   
-    <main>
-
-   
-    <!--Slider debut -->
-    <!-- Source: https://www.jssor.com/demos/full-width-slider.slider/=edit -->
-        
-    <link href="//fonts.googleapis.com/css?family=Roboto+Condensed:300,300italic,regular,italic,700,700italic&subset=latin-ext,greek-ext,cyrillic-ext,greek,vietnamese,latin,cyrillic" rel="stylesheet" type="text/css" />
-   
-    <svg viewbox="0 0 0 0" width="0" height="0" style="display:block;position:relative;left:0px;top:0px;">
-        <defs>
-            <filter id="jssor_1_flt_1" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stddeviation="4"></feGaussianBlur>
-            </filter>
-            <radialGradient id="jssor_1_grd_2">
-                <stop offset="0" stop-color="#fff"></stop>
-                <stop offset="1" stop-color="#000"></stop>
-            </radialGradient>
-            <mask id="jssor_1_msk_3">
-                <path fill="url(#jssor_1_grd_2)" d="M600,0L600,400L0,400L0,0Z" x="0" y="0" style="position:absolute;overflow:visible;"></path>
-            </mask>
-        </defs>
-    </svg>
-    <div id="jssor_1" style="position:relative;margin:0 auto;top:0px;left:0px;width:1600px;height:750px;overflow:hidden;visibility:hidden;">
-        <!-- Loading Screen -->
-        <div data-u="loading" class="jssorl-009-spin" style="position:absolute;top:0px;left:0px;width:100%;height:100%;text-align:center;background-color:rgba(0,0,0,0.7);">
-            <img style="margin-top:-19px;position:relative;top:50%;width:38px;height:38px;" src="/assets/img/slide/spin.svg" />
-        </div>
-        <div data-u="slides" style="cursor:default;position:relative;top:0px;left:0px;width:1600px;height:750px;overflow:hidden;">
-            <div style="background-color:rgba(0,0,15)">
-                <img data-u="image" style="opacity:0.8;" data-src="/assets/img/slide/luozi.jpg"  />
-                 <div data-ts="flat" data-p="1080" style="left:0px;top:0px;width:1600px;height:560px;position:absolute">
-                    <div data-to="50% 50%" data-t="14" style="left:690px;top:350px;width:600px;height:150px;position:absolute;color:rgba(255,255,255);font-family:Georgia,'Times New Roman',Times,serif;font-size:80px;line-height:1.2;letter-spacing:0.1em;margin-left:880px;">PONT DE<br />LUOZI</div>
-                   
-                </div>
-            </div>
-              
-           
-            
-            
-            <div style="background-color:rgba(0,0,15)">
-                <img data-u="image" style="opacity:0.8;" data-src="/assets/img/slide/BBCPAD.jpg"/>
-                <div data-ts="flat" data-p="1080" data-po="40% 50%" style="left:0px;top:0px;width:1600px;height:560px;position:absolute;">
-                    <div data-to="50% 50%" data-ts="preserve-3d" data-t="6" style="left:350px;top:360px;width:900px;height:500px;position:absolute;">
-                        <svg viewbox="0 0 800 60" data-to="50% 50%" width="800" height="60" data-t="7" style="left:0px;top:300px;display:block;position:absolute;opacity:0;font-family:'Roboto Condensed',sans-serif;font-size:60px;font-weight:700;letter-spacing:0.05em;overflow:visible;">
-                            <text fill="#454447" stroke="#ff9500" stroke-width="2" text-anchor="middle" x="400" y="60">
-                            </text>
-                        </svg>
-                       
-                        <svg viewbox="0 0 800 100" width="800" height="100" data-t="9" style="left:40px;top:450px;display:block;position:absolute;opacity:0;font-family:'Roboto Condensed',sans-serif;font-size:100px;font-weight:900;letter-spacing:0.5em;overflow:visible;">
-                            <text fill="rgba(255,255,255,0.7)" stroke="#ff9500" text-anchor="middle" x="400" y="100">BCPAD CEC
-                            </text>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-         
-            <div style="background-color:rgba(0,0,15)">
-                <img data-u="image" style="opacity:0.7;" data-src="/assets/img/slide/ponts.jpg" />
-                 <div data-ts="flat" data-p="1080" style="left:0px;top:0px;width:1600px;height:560px;position:absolute;">
-                    <svg viewbox="0 0 600 400" data-ts="preserve-3d" width="600" height="400" data-tchd="jssor_1_msk_3" style="left:255px;top:0px;display:block;position:absolute;overflow:visible;">
-                        <g mask="url(#jssor_1_msk_3)">
-                            <path data-to="300px -180px" fill="none" stroke="rgba(250,251,252,0.5)" stroke-width="20" d="M410-350L410-10L190-10L190-350Z" x="190" y="-350" data-t="10" style="position:absolute;overflow:visible;"></path>
-                        </g>
-                    </svg>
-                    <svg viewbox="0 0 800 72" data-to="50% 50%" width="800" height="72" data-t="11" style="left:-800px;top:250px;display:block;position:absolute;font-family:'Roboto Condensed',sans-serif;font-size:84px;font-weight:900;overflow:visible;">
-                        <text fill="#fafbfc" text-anchor="middle" x="400" y="72">Pont Lubuzi II et 
-                        </text>
-                    </svg>
-                    <svg viewbox="0 0 800 72" data-to="50% 50%" width="800" height="72" data-t="12" style="left:1600px;top:330px;display:block;position:absolute;font-family:'Roboto Condensed',sans-serif;font-size:60px;font-weight:900;overflow:visible;">
-                        <text fill="#fafbfc" text-anchor="middle" x="400" y="72">Pont NDUNDJI
-                        </text>
-                    </svg>
-                </div>
-            </div>
-            <div style="background-color:rgba(0,0,15)">
-                <img data-u="image" style="opacity:0.5;" data-src="/assets/img/slide/Ecoles.jpg" />
-              
-                       <div data-ts="flat" data-p="1080" style="left:0px;top:0px;width:1600px;height:560px;position:absolute;">
-                    <svg viewbox="0 0 600 400" data-ts="preserve-3d" width="600" height="400" data-tchd="jssor_1_msk_3" style="left:255px;top:0px;display:block;position:absolute;overflow:visible;">
-                        <g mask="url(#jssor_1_msk_3)">
-                            <path data-to="300px -180px" fill="none" stroke="rgba(250,251,252,0.5)" stroke-width="20" d="M410-350L410-10L190-10L190-350Z" x="190" y="-350" data-t="10" style="position:absolute;overflow:visible;"></path>
-                        </g>
-                    </svg><br>
-                    <svg viewbox="0 0 800 72" data-to="50% 50%" width="800" height="72" data-t="11" style="left:-800px;top:250px;display:block;position:absolute;font-family:'Roboto Condensed',sans-serif;font-size:84px;font-weight:900;overflow:visible;">
-                        <text fill="#fafbfc" text-anchor="middle" x="400" y="72">ECOLES
-                        </text>
-                    </svg>
-                           <br>
-                    <svg viewbox="0 0 800 72" data-to="50% 50%" width="800" height="72" data-t="12" style="left:1600px;top:330px;display:block;position:absolute;font-family:'Roboto Condensed',sans-serif;font-size:60px;font-weight:900;overflow:visible;">
-                        <text fill="#fafbfc" text-anchor="middle" x="400" y="72">Construit par le BCPAD
-                        </text>
-                    </svg>
-                </div>
-            </div>
-        </div><a data-scale="0" href="https://www.jssor.com" style="display:none;position:absolute;">slider html</a>
-        <!-- Bullet Navigator -->
-        <div data-u="navigator" class="jssorb132" style="position:absolute;bottom:24px;right:16px;" data-autocenter="1" data-scale="0.5" data-scale-bottom="0.75">
-            <div data-u="prototype" class="i" style="width:12px;height:12px;">
-                <svg viewbox="0 0 16000 16000" style="position:absolute;top:0;left:0;width:100%;height:100%;">
-                    <circle class="b" cx="8000" cy="8000" r="5800"></circle>
-                </svg>
-            </div>
-        </div>
-        <!-- Arrow Navigator -->
-        <div data-u="arrowleft" class="jssora051" style="width:55px;height:55px;top:0px;left:25px;" data-autocenter="2" data-scale="0.75" data-scale-left="0.75">
-            <svg viewbox="0 0 16000 16000" style="position:absolute;top:0;left:0;width:100%;height:100%;">
-                <polyline class="a" points="11040,1920 4960,8000 11040,14080 "></polyline>
-            </svg>
-        </div>
-        <div data-u="arrowright" class="jssora051" style="width:55px;height:55px;top:0px;right:25px;" data-autocenter="2" data-scale="0.75" data-scale-right="0.75">
-            <svg viewbox="0 0 16000 16000" style="position:absolute;top:0;left:0;width:100%;height:100%;">
-                <polyline class="a" points="4960,1920 11040,8000 4960,14080 "></polyline>
-            </svg>
-        </div>
-    </div>
-    <script type="text/javascript">jssor_1_slider_init();
-    </script>
-      <!--Slider FIN-->
-        
-        <!-- Services Area Start -->
-       <div class="services-area d-flex justify-content-lg-between">
-            <div  style="height:320px"  class="single-services s-bg mb-30">
-                <div class="services-icon">
-                    <img src="/assets/img/icon/services_icon_1.png" alt="">
-                </div>
-                <div class="services-caption">
-                    <h4>BCPAD-OPÉRATEUR</h4>
-                    <p>Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration-suivi-évaluation)</p>
-                </div>
-                <div class="services-btn">
-                                          
-                {{ $page === 'Operateur' ? 'active' : '' }}
-                                                    
-                    <a href="{{ route('pages.Operateur') }}" class="arrow-btn"><img src="/assets/img/icon/arrow_icon.png" alt=""></a>
-                </div>
-            </div>
-            <div  style="height:320px"  class="single-services mb-30">
-                <div class="services-icon">
-                    <img src="/assets/img/icon/services_icon_2.png" alt="">
-                </div>
-                <div class="services-caption">
-                    <h4>BCPAD-MAITRE D'OEUVRE</h4>
-                    <p>Le BCPAD est Maître d’œuvre dans les filières suivantes :</p>
-                </div>
-                <div class="services-btn">
-                    {{ $page === 'maitreoeuvre' ? 'active' : '' }}
-                    <a href="{{ route('pages.maitreoeuvre') }}" class="arrow-btn"><img src="/assets/img/icon/arrow_icon.png" alt=""></a>
-                </div>
-            </div>
-            <div  style="height:320px" class="single-services s-bg mb-30">
-                <div class="services-icon">
-                    <img src="/assets/img/icon/services_icon_3.png" alt="">
-                </div>
-                <div class="services-caption">
-                    <h4> BCPAD-MAITRE D'OUVRAGE DELEGUÉ</h4>
-                    <p>Le BCPAD est Maître d’ouvrage délégué, comme Agence Locale d’Exécution (ALE) dans les filières suivantes :</p>
-                </div>
-                <div class="services-btn">
-                    {{ $page === 'maitreouvrage' ? 'active' : '' }}
-                    <a href="{{ route('pages.maitreouvrage') }}" class="arrow-btn"><img src="/assets/img/icon/arrow_icon.png" alt=""></a>
-                </div>
-            </div>
-        </div>
-        <!-- Services Area End -->
-<br>
-        
-         <!-- Actualités-->
-        
-        
-        <div style="padding-top:60px;padding-bottom: 20px;" class="david-droga-area section-padding30">
-            <div  class="container">
-                <h3 style="font-size:45px">Actualités <sup> <a style="font-size:15px" href="{{ route('actualites.index') }}">plus</a></sup></h3><br>
-                <div class="row">
-                 
-                          @foreach ($posts as $post)
-                
-                    
-                     <div class="col-xl-6 col-lg-6 col-md-6">
-                        <!-- single-david -->
-                        <div class="single-david mb-30">
-                            <div class="david-img">
-                                <img src="/img/posts/{{ $post->image }}" height="350px"alt="">
-                            </div>
-                            <div class="david-captoin">
-                                <ul class="david-info">
-                                    <li><i class="fa fa-clock"></i> Publié le {{ $post->published_at->format('d.m.Y') }} </li>
-                                    <li style="font-size:18px;line-height:25px;"><b>{{ $post->title }}</b></li>
-                                </ul>
-                                   <p>{{ $post->excerpt(90) }}...</p>
-                              
-                                <a href="{{ route('actualites.show', $post) }}" class="d-btn">Voir plus</a>
+<main>
+    {{-- ==================== HERO / SLIDER ==================== --}}
+    @if ($slides->isNotEmpty())
+        <section class="m-hero" data-slider aria-label="À la une">
+            <div class="m-hero__slides">
+                @foreach ($slides as $slide)
+                    <article class="m-hero__slide{{ $loop->first ? ' is-active' : '' }}" data-slide aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+                        <div class="m-hero__bg" style="background-image: url('{{ $slide->imageUrl() }}')"></div>
+                        <div class="m-hero__shade"></div>
+                        <div class="container m-hero__content">
+                            <span class="m-hero__eyebrow">BCPAD · 23e CEC</span>
+                            <h2 class="m-hero__title">{{ $slide->title }}</h2>
+                            @if (filled($slide->subtitle))
+                                <p class="m-hero__subtitle">{{ $slide->subtitle }}</p>
+                            @endif
+                            <div class="m-hero__actions">
+                                <a href="{{ route('pages.gallerybcpad') }}" class="m-btn m-btn--primary">Nos réalisations</a>
+                                <a href="{{ route('pages.presentation') }}" class="m-btn m-btn--ghost">Découvrir le BCPAD</a>
                             </div>
                         </div>
-                    </div>
-                    
-                     
-          @endforeach
-                    </div>
+                    </article>
+                @endforeach
             </div>
-        </div>
-         <!-- fin actualités-->
-        
-          
-         <div style="padding-top:75px"  class="gallery-area">
-         <h3 style="font-size:32px;margin-left:85px"><u> Quelques Réalisations du BCPAD en images</u> <sup> <a style="font-size:15px;" href="{{ route('pages.gallerybcpad') }}">plus</a></sup></h3><br>
-             <div  class="container-fluid p-0">
-                <div class="row no-gutters">
-                     
-                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
-                        <div class="gallery-box">
-                            <div class="single-gallery">
-                                <div class="gallery-img">
-                                    <img src="/assetsgallery/images/galleryhome/gmonga.jpg"  alt="">
-                                </div>
-                                <div class="g-caption1">
-                                    <span>01.</span>
-                                    <h4> C.S. Monga</h4>
-                                </div>
-                                <div class="g-caption2">
-                                    <span>01.</span>
-                                    <h4></h4>
-                                    <p>Le Centre de santé Monga se situe dans le Bas-Uélé; le projet était financer par Ministère du plan, Japon 2019</p>
-                                    <a href="{{ route('pages.gallerybcpad') }}" class="read-btn">Plus</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
-                        <div class="gallery-box">
-                            <div class="single-gallery">
-                                <div class="gallery-img">
-                                    <img src="/assetsgallery/images/galleryhome/galpont.jpg" height="527px" alt="">
-                                </div>
-                                <div class="g-caption1">
-                                    <span>02.</span>
-                                    <h4> Pont Luozi</h4>
-                                </div>
-                                <div class="g-caption2">
-                                    <span>02.</span>
-                                    <h4> Pont Luozi</h4>
-                                    <p>Construit dans la cité de Luozi Financer par le Ministère du plan</p>
-                                    <a href="{{ route('pages.gallerybcpad') }}" class="read-btn">plus</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
-                        <div class="gallery-box">
-                            <div class="single-gallery">
-                                <div class="gallery-img">
-                                    <img src="/assetsgallery/images/galleryhome/gforage.jpg" height="527px" alt="">
-                                </div>
-                                <div class="g-caption1">
-                                    <span>03.</span>
-                                    <h4> Forage </h4>
-                                </div>
-                                <div class="g-caption2">
-                                    <span>03.</span>
-                                    <h4> Forage Nsundi Kapita Longo</h4>
-                                    <p> Forage Nsundi Kapita Longo, Luozi /Ministère du plan</p>
-                                    <a href="{{ route('pages.gallerybcpad') }}" class="read-btn">plus</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
-                        <div class="gallery-box">
-                            <div class="single-gallery">
-                                <div class="gallery-img">
-                                    <img src="/assetsgallery/images/galleryhome/gecole.jpg" alt="">
-                                </div> 
 
-
-                                <div class="g-caption1">
-                                    <span>04.</span>
-                                    <h4>ITP Lubau Mbanza-Ngoyo</h4>
-                                </div>
-                                <div class="g-caption2">
-                                    <span>04.</span>
-                                    <h4>ITP Lubau Mbanza-Ngoyo</h4>
-                                    <p>Ecole construit à  Mbanza-Ngoyo financer Word vision/BCECO-PRISS</p>
-                                    <a href="{{ route('pages.gallerybcpad') }}" class="read-btn">Plus</a>
-                                </div>
-                            </div>
+            @if ($slides->count() > 1)
+                <div class="m-hero__controls">
+                    <div class="container m-hero__controls-inner">
+                        <div class="m-hero__dots" role="tablist" aria-label="Choisir un slide">
+                            @foreach ($slides as $slide)
+                                <button type="button" class="m-hero__dot{{ $loop->first ? ' is-active' : '' }}" data-slide-to="{{ $loop->index }}" aria-label="Slide {{ $loop->iteration }} : {{ $slide->title }}"></button>
+                            @endforeach
+                        </div>
+                        <div class="m-hero__arrows">
+                            <button type="button" data-slide-prev aria-label="Slide précédent"><i class="ti-arrow-left"></i></button>
+                            <button type="button" data-slide-next aria-label="Slide suivant"><i class="ti-arrow-right"></i></button>
                         </div>
                     </div>
                 </div>
+            @endif
+        </section>
+    @endif
+
+    {{-- ==================== NOS SERVICES ==================== --}}
+    <section class="m-services" aria-label="Nos domaines d'intervention">
+        <div class="container">
+            <div class="m-services__grid">
+                <article class="m-service-card">
+                    <div class="m-service-card__icon">
+                        <img src="/assets/img/icon/services_icon_1.png" alt="">
+                    </div>
+                    <h3>BCPAD-Opérateur</h3>
+                    <p>Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration, suivi et évaluation).</p>
+                    <a href="{{ route('pages.Operateur') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
+                </article>
+                <article class="m-service-card">
+                    <div class="m-service-card__icon">
+                        <img src="/assets/img/icon/services_icon_2.png" alt="">
+                    </div>
+                    <h3>BCPAD-Maître d’œuvre</h3>
+                    <p>Le BCPAD est Maître d’œuvre dans les filières de l’eau et l’assainissement, des infrastructures de base et du bâtiment.</p>
+                    <a href="{{ route('pages.maitreoeuvre') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
+                </article>
+                <article class="m-service-card">
+                    <div class="m-service-card__icon">
+                        <img src="/assets/img/icon/services_icon_3.png" alt="">
+                    </div>
+                    <h3>BCPAD-Maître d’ouvrage délégué</h3>
+                    <p>Le BCPAD est Maître d’ouvrage délégué, comme Agence Locale d’Exécution (ALE) dans plusieurs filières.</p>
+                    <a href="{{ route('pages.maitreouvrage') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
+                </article>
             </div>
         </div>
-           
-        <br>
-        <!-- video debut-->
+    </section>
 
-        
-            <section style="padding-bottom: 50px" class="blog_area section-padding">
-        <div  class="container">
+    {{-- ==================== ACTUALITÉS ==================== --}}
+    <section class="m-section m-news" aria-labelledby="home-news-title">
+        <div class="container">
+            <header class="m-head">
+                <div class="m-head__text">
+                    <span class="m-head__rule"></span>
+                    <h2 id="home-news-title">Actualités</h2>
+                    <p>Les dernières activités et réalisations du BCPAD sur le terrain.</p>
+                </div>
+                <a href="{{ route('actualites.index') }}" class="m-link m-link--arrow m-head__link">Toutes les actualités <i class="ti-arrow-right"></i></a>
+            </header>
+
             <div class="row">
-                <div class="col-lg-8 mb-5 mb-lg-0">
-                    <div class="blog_left_sidebar">
-                        <article class="blog_item">
-                            <div class="blog_item_img">
-                                <div class="video-container">
-                            <iframe width="560" height="315" src="https://www.youtube.com/embed/Taj-HoffZv8?si=WALzYsbfMIntbepp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                              </div>
+                @forelse ($posts as $post)
+                    <div class="col-lg-6">
+                        <article class="m-news-card">
+                            <a class="m-news-card__media" href="{{ route('actualites.show', $post) }}" tabindex="-1" aria-hidden="true">
+                                <img src="/img/posts/{{ $post->image }}" alt="" loading="lazy">
+                                <span class="m-chip"><i class="fa fa-calendar"></i> {{ $post->published_at?->format('d/m/Y') }}</span>
+                            </a>
+                            <div class="m-news-card__body">
+                                <div class="m-meta">
+                                    <span><i class="fa fa-user"></i> {{ $post->authorName() }}</span>
+                                    <span><i class="fa fa-clock"></i> {{ $post->readingTime() }} min de lecture</span>
+                                </div>
+                                <h3><a href="{{ route('actualites.show', $post) }}">{{ $post->title }}</a></h3>
+                                <p>{{ $post->excerpt(130) }}</p>
+                                <a href="{{ route('actualites.show', $post) }}" class="m-link m-link--arrow">Lire l’article <i class="ti-arrow-right"></i></a>
                             </div>
-
-                          
                         </article>
-
                     </div>
+                @empty
+                    <div class="col-12">
+                        <p class="m-empty">Aucun article publié pour le moment.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== RÉALISATIONS EN IMAGES ==================== --}}
+    @php
+        $galleryHighlights = [
+            ['number' => '01', 'title' => 'C.S. Monga', 'image' => '/assetsgallery/images/galleryhome/gmonga.jpg', 'text' => 'Le Centre de santé Monga se situe dans le Bas-Uélé ; le projet était financé par le Ministère du Plan, Japon 2019.'],
+            ['number' => '02', 'title' => 'Pont Luozi', 'image' => '/assetsgallery/images/galleryhome/galpont.jpg', 'text' => 'Construit dans la cité de Luozi, financé par le Ministère du Plan.'],
+            ['number' => '03', 'title' => 'Forage Nsundi Kapita Longo', 'image' => '/assetsgallery/images/galleryhome/gforage.jpg', 'text' => 'Forage Nsundi Kapita Longo, Luozi / Ministère du Plan.'],
+            ['number' => '04', 'title' => 'ITP Lubau Mbanza-Ngoyo', 'image' => '/assetsgallery/images/galleryhome/gecole.jpg', 'text' => 'École construite à Mbanza-Ngoyo, financée par World Vision / BCECO-PRISS.'],
+        ];
+    @endphp
+    <section class="m-section m-gallery" aria-labelledby="home-gallery-title">
+        <div class="container">
+            <header class="m-head">
+                <div class="m-head__text">
+                    <span class="m-head__rule"></span>
+                    <h2 id="home-gallery-title">Quelques réalisations en images</h2>
+                    <p>Écoles, ponts, forages et centres de santé : le BCPAD au service des communautés.</p>
                 </div>
-                
+                <a href="{{ route('pages.gallerybcpad') }}" class="m-link m-link--arrow m-head__link">Voir la galerie <i class="ti-arrow-right"></i></a>
+            </header>
+
+            <div class="m-gallery-grid">
+                @foreach ($galleryHighlights as $item)
+                    <a href="{{ route('pages.gallerybcpad') }}" class="m-gallery-card">
+                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
+                        <div class="m-gallery-card__caption">
+                            <span class="m-gallery-card__number">{{ $item['number'] }}</span>
+                            <h3>{{ $item['title'] }}</h3>
+                            <p>{{ $item['text'] }}</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================== VIDÉO ==================== --}}
+    <section class="m-section m-video" aria-labelledby="home-video-title">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <a class="m-video__facade" href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" target="_blank" rel="noopener" aria-label="Regarder la vidéo « Résumé des activités 2023-2025 – BCPAD / 23e CEC » sur YouTube">
+                        <img src="https://i.ytimg.com/vi/Taj-HoffZv8/hqdefault.jpg" alt="Résumé des activités 2023-2025 du BCPAD" loading="lazy">
+                        <span class="m-video__overlay"></span>
+                        <span class="m-video__play"><i class="fa fa-play"></i></span>
+                        <span class="m-video__label">Regarder sur YouTube</span>
+                    </a>
+                </div>
                 <div class="col-lg-4">
-                    <div class="blog_right_sidebar">
-                       
-
-                        <aside class="single_sidebar_widget post_category_widget">
-                            <h4 class="widget_title">Retrouvez toutes les vidéos sur notre chaîne Youtube</h4>
-                            <ul class="list cat-list">
-                                 <li>
-                                    <a href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" class="d-flex">
-                                        <p style="color:#021a47">🎥 RÉSUMÉ DES ACTIVITÉS 2023-2025 – BCPAD / 23ème CEC</p>
-                                       
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://www.youtube.com/watch?v=lNCCLmx9mkA" class="d-flex">
-                                        <p style="color:#021a47">ACTIVITÉS DU BCPAD 2021-2023</p>
-                                       
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://youtu.be/Q1Zf7LBvKe8" class="d-flex">
-                                        <p style="color:#021a47">BCPAD, travaux territoire de Luozi 2017 2018</p>
-                                       
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://youtu.be/8Rv1LGidzak" class="d-flex">
-                                        <p style="color:#021a47">BCPAD, activités_2017-2019</p>
-                                        
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="d-flex">
-                                        <p></p>
-                                      
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="d-flex">
-                                        <p></p>
-                                       
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="d-flex">
-                                        <p></p>
-                                        
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="d-flex">
-                                        <p></p>
-                                        
-                                    </a>
-                                </li>
-                            </ul>
-                        </aside>
-
-                       
-                      
-
-
+                    <div class="m-video__aside">
+                        <h2 id="home-video-title">Le BCPAD en vidéo</h2>
+                        <p>Retrouvez toutes nos vidéos sur notre chaîne YouTube.</p>
+                        <ul class="m-video__list">
+                            <li><a href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Résumé des activités 2023-2025 – BCPAD / 23e CEC</span></a></li>
+                            <li><a href="https://www.youtube.com/watch?v=lNCCLmx9mkA" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Activités du BCPAD 2021-2023</span></a></li>
+                            <li><a href="https://youtu.be/Q1Zf7LBvKe8" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>BCPAD, travaux territoire de Luozi 2017-2018</span></a></li>
+                            <li><a href="https://youtu.be/8Rv1LGidzak" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>BCPAD, activités 2017-2019</span></a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-        <!-- videofin-->
- <div class="slider-area ">
-            <!-- Mobile Menu -->
-           <div style=" background-color: #333; display: block;border:none;padding: 0;margin:0;height: 170px;" class="content-container">
-<p></p>
-</div>
-        <!-- slider Area End-->
-        <div class="whole-wrap">
-		<div class="container box_1170">
-
-            <div class="section-top-border">
-					<h3 style="font-size:40px;text-align:center" class="text-heading"><u style="color: #f27420;">LA MISSION DU BCPAD</u></h3><br>
-				<div class="row">
-					<div class="col-md-3">
-						<img src="/assets/img/mission/mission.jpg" alt="" class="img-fluid">
-					</div>
-					<div class="col-md-9 mt-sm-20">
-				<p style="font-size:26px;line-height:50px;"class="sample-text">
-             Le BCPAD a pour mission le développement de tout homme et de tout l’homme par l’amélioration des conditions de vie des communautés de base dans le  rayon d’action de la CEC. <br>
-           En ce qui concerne la branche du BCPAD-ONGD son rayon d'action s'etend aussi dans les autres provinces et en dehors de la République Démocratique du Congo. 
-                
-                
-			</p>
-					</div>
-				</div>
-			</div>
+    {{-- ==================== MISSION ==================== --}}
+    <section class="m-section m-mission" aria-labelledby="home-mission-title">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-4 mb-lg-0">
+                    <div class="m-mission__visual">
+                        <img src="/assets/img/mission/mission.jpg" alt="La mission du BCPAD" loading="lazy">
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="m-mission__content">
+                        <span class="m-head__rule"></span>
+                        <h2 id="home-mission-title">La mission du BCPAD</h2>
+                        <p class="m-mission__lead">
+                            Le BCPAD a pour mission le développement de tout homme et de tout l’homme par l’amélioration des conditions de vie des communautés de base dans le rayon d’action de la CEC.
+                        </p>
+                        <p>
+                            En ce qui concerne la branche du BCPAD-ONGD, son rayon d’action s’étend aussi dans les autres provinces et en dehors de la République Démocratique du Congo.
+                        </p>
+                        <ul class="m-mission__values">
+                            <li>Éthique chrétienne</li>
+                            <li>Travail et prière</li>
+                            <li>Dignité humaine</li>
+                        </ul>
+                        <a href="{{ route('pages.mission') }}" class="m-link m-link--arrow">Découvrir notre mission et notre vision <i class="ti-arrow-right"></i></a>
+                    </div>
+                </div>
             </div>
-			</div>
-        <!--Mission -->
+        </div>
+    </section>
 
-       
-        <!-- David Droga End -->
-
-        <!-- Want To Work Start -->
-      <div class="wantToWork-area w-padding">
-            <div class="container">
-                
-		<div class="row text-center">
-	        <div class="col">
-	        <div class="counter">
-      <i class="fa fa-briefcase fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="28" data-speed="1500"></h2>
-       <p class="count-text ">Années d'expériences</p>
-    </div>
-	        </div>
-              <div class="col">
-               <div class="counter">
-      <i class="fa fa-file fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="3" data-speed="1500"></h2>
-      <p class="count-text ">rapport</p>
-    </div>
-              </div>
-              <div class="col">
-                  <div class="counter">
-                    
-      <i class="fa fa-building fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="110" data-speed="1500"></h2>
-                      <a style="color:#212529;"href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0"><p class="count-text ">Projets réalisés</p></a>
-    </div></div>
-              <div class="col">
-              <div class="counter">
-             
-      <i class="fa fa-handshake fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="11" data-speed="1500"></h2>
-                  <a style="color:#212529;"href="{{ route('pages.partenaires') }}">
-                  <p class="count-text ">Partenaires</p></a>
-    </div>
-              </div>
-         </div>
-</div>
-
-    </div>
-
-        <!-- Want To Work End -->
-
-    </main>
-   <!-- pied php-->
-   
-	<!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    {{-- ==================== CHIFFRES CLÉS ==================== --}}
+    <section class="m-counters" aria-label="Le BCPAD en chiffres">
+        <div class="container">
+            <div class="m-counters__grid">
+                <div class="m-counter">
+                    <i class="fa fa-briefcase"></i>
+                    <h3 class="timer count-title count-number" data-to="28" data-speed="1500">28</h3>
+                    <p class="count-text">Années d’expérience</p>
+                </div>
+                <div class="m-counter">
+                    <i class="fa fa-file-alt"></i>
+                    <h3 class="timer count-title count-number" data-to="3" data-speed="1500">3</h3>
+                    <p class="count-text">Rapports publiés</p>
+                </div>
+                <a href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0" class="m-counter m-counter--link" target="_blank" rel="noopener">
+                    <i class="fa fa-building"></i>
+                    <h3 class="timer count-title count-number" data-to="110" data-speed="1500">110</h3>
+                    <p class="count-text">Projets réalisés</p>
+                </a>
+                <a href="{{ route('pages.partenaires') }}" class="m-counter m-counter--link">
+                    <i class="fa fa-handshake"></i>
+                    <h3 class="timer count-title count-number" data-to="11" data-speed="1500">11</h3>
+                    <p class="count-text">Partenaires</p>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
 @endsection

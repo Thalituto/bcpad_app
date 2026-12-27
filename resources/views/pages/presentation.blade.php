@@ -37,7 +37,7 @@
     
      <div class="slider-area ">
             <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center" data-background="/assets/img/hero/Industries_hero.jpg">
+            <div class="single-slider slider-height2 d-flex align-items-center">
                    
                   <div class="container">
                     <div class="row">

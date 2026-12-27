@@ -71,7 +71,9 @@ class PublicPagesTest extends TestCase
             ->assertSee('Un titre publiable')
             ->assertSee('Jean Rédacteur')
             ->assertSee('Première ligne')
-            ->assertSee('Seconde ligne');
+            ->assertSee('Seconde ligne')
+            ->assertSee('Agrandir la photo')
+            ->assertSee('data-lightbox-src="/img/posts/'.$post->image.'"', false);
     }
 
     public function test_post_page_falls_back_to_bcpad_when_author_is_missing(): void
@@ -80,7 +82,8 @@ class PublicPagesTest extends TestCase
 
         $this->get("/actualites/{$post->id}")
             ->assertOk()
-            ->assertSee('Publié par BCPAD', false);
+            ->assertSee('Publié par')
+            ->assertSee('BCPAD');
     }
 
     public function test_draft_and_unknown_posts_return_404(): void

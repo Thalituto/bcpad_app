@@ -24,7 +24,7 @@ class PostController extends Controller
     }
 
     /**
-     * Affiche un article publié.
+     * Affiche un article publié et trois articles associés.
      */
     public function show(int $post): View
     {
@@ -33,6 +33,14 @@ class PostController extends Controller
             ->with('writer')
             ->findOrFail($post);
 
-        return view('pages.post', ['page' => 'post', 'post' => $post]);
+        $related = Post::query()
+            ->published()
+            ->with('writer')
+            ->whereKeyNot($post->getKey())
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('pages.post', ['page' => 'post', 'post' => $post, 'related' => $related]);
     }
 }

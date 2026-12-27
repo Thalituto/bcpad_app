@@ -1,0 +1,38 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Slide;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Slide>
+ */
+class SlideFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'title' => fake()->sentence(3),
+            'subtitle' => fake()->sentence(8),
+            'image' => 'assets/img/slide/luozi.jpg',
+            'position' => fake()->numberBetween(0, 10),
+            'is_active' => true,
+        ];
+    }
+
+    /**
+     * Indicate that the slide is inactive.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
+    }
+}

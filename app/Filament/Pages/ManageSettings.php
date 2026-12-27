@@ -45,8 +45,13 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
+        $siteInfo = Setting::siteInfo();
+
         $this->form->fill([
             'contact_email' => Setting::get('contact_email', config('bcpad.contact_email')),
+            'phone' => $siteInfo['phone'],
+            'header_email' => $siteInfo['email'],
+            'opening_hours' => $siteInfo['hours'],
         ]);
     }
 
@@ -55,6 +60,23 @@ class ManageSettings extends Page
         return $schema
             ->columns(1)
             ->components([
+                Section::make('En-tête du site')
+                    ->description('Coordonnées affichées en haut de toutes les pages du site (et dans le pied de page).')
+                    ->schema([
+                        TextInput::make('phone')
+                            ->label('Téléphone')
+                            ->required()
+                            ->maxLength(100),
+                        TextInput::make('header_email')
+                            ->label('Adresse e-mail affichée')
+                            ->email()
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('opening_hours')
+                            ->label("Horaires d'ouverture")
+                            ->required()
+                            ->maxLength(255),
+                    ]),
                 Section::make('Formulaire de contact')
                     ->description('Adresse à laquelle sont envoyés les messages saisis sur la page Contact du site.')
                     ->schema([
@@ -94,6 +116,9 @@ class ManageSettings extends Page
         $state = $this->form->getState();
 
         Setting::set('contact_email', $state['contact_email']);
+        Setting::set('phone', $state['phone']);
+        Setting::set('header_email', $state['header_email']);
+        Setting::set('opening_hours', $state['opening_hours']);
 
         Notification::make()
             ->title('Réglages enregistrés')
