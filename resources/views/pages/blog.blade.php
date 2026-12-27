@@ -266,7 +266,7 @@
                                 <div class="blog_details">
                                     <h2>{{ $post->title }}</h2>
                                     <p>
-                                        {!! nl2br(e(Str::limit($post->content, 100))) !!}...
+                                        {{ $post->excerpt(100) }}...
                                         <br>
                                         <a href="{{ route('actualites.show', $post) }}" class="d-btn">Voir plus</a>
                                     </p>

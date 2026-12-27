@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PostController;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/index.php', [LegacyRedirectController::class, 'handle'])->name('legacy.redirect');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.send');
 
 Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
 Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');

@@ -47,6 +47,21 @@ return [
             'report' => false,
         ],
 
+        /*
+        | Dossier public du site (images des articles, etc.), servi directement
+        | depuis public/ : les fichiers restent accessibles via /img/posts/...
+        */
+
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path(),
+            // URL relative à l'origine (fonctionne quel que soit le domaine)
+            'url' => '',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

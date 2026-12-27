@@ -227,7 +227,7 @@
                                     <li><i class="fa fa-clock"></i> Publié le {{ $post->published_at->format('d.m.Y') }} </li>
                                     <li style="font-size:18px;line-height:25px;"><b>{{ $post->title }}</b></li>
                                 </ul>
-                                   <p>{!! nl2br(e(Str::limit($post->content, 90))) !!}...</p>
+                                   <p>{{ $post->excerpt(90) }}...</p>
                               
                                 <a href="{{ route('actualites.show', $post) }}" class="d-btn">Voir plus</a>
                             </div>

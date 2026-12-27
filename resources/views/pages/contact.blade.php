@@ -51,35 +51,54 @@
     
                 <div class="row">
                   
-                    <div class="col-lg-8">
-                    <!--
-                        <form class="form-contact contact_form" action="" method="post" id="contactForm" novalidate="novalidate">
+                    <div class="col-lg-8" id="formulaire-contact">
+                        @if (session('contact_status'))
+                            <div class="alert alert-success" role="alert">
+                                {{ session('contact_status') }}
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="alert alert-danger" role="alert">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form class="form-contact contact_form" action="{{ route('contact.send') }}" method="post" id="contact-form">
+                            @csrf
+                            <div class="d-none" aria-hidden="true">
+                                <input type="text" name="website" tabindex="-1" autocomplete="off">
+                            </div>
                             <div class="row">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <textarea class="form-control w-100" name="message" id="message" cols="30" rows="9" onfocus="this.placeholder = ''" onblur="this.placeholder ='Entrer votre Message'" placeholder="Enter Message"></textarea>
+                                        <textarea class="form-control w-100" name="message" id="message" cols="30" rows="9" placeholder="Entrez votre message" required>{{ old('message') }}</textarea>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="form-group">
-                                        <input class="form-control valid" name="name" id="name" type="text" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Entrer votre nom'" placeholder="Entrer votre nom">
+                                        <input class="form-control valid" name="name" id="name" type="text" placeholder="Entrez votre nom" value="{{ old('name') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
                                     <div class="form-group">
-                                        <input class="form-control valid" name="email" id="email" type="email" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Entrer votre  addresse mail" placeholder="Email">
+                                        <input class="form-control valid" name="email" id="email" type="email" placeholder="Entrez votre adresse mail" value="{{ old('email') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <input class="form-control" name="subject" id="subject" type="text" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Entrer le motif'" placeholder="Entrer le motif">
+                                        <input class="form-control" name="subject" id="subject" type="text" placeholder="Entrez le motif" value="{{ old('subject') }}" required>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group mt-3">
-                                <input type="submit" value="send"/>
+                                <button type="submit" class="btn" style="background-color:#f27420; color:#ffffff;">Envoyer</button>
                             </div>
-                        </form> -->
+                        </form>
                     </div>
                     <div class="col-lg-3 offset-lg-1">
                         <div class="media contact-info">

@@ -51,7 +51,7 @@
                                 </h6>
                                 
                                 <div style="text-align:justify; font-size:18px; line-height:1.8;">
-                                    {!! nl2br(e($post->content)) !!}
+                                    {!! $post->contentHtml() !!}
                                 </div>
                                 
                                 <!-- Bouton retour -->
