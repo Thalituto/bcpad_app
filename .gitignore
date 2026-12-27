@@ -4,28 +4,31 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+*.log
 
 # --- Secrets ---
 .env
 .env.*
 !.env.example
+/auth.json
 auth.json
 
 # --- Fichiers legacy contenant des identifiants de base de données ---
-# (à ne jamais versionner ; seront remplacés par le .env Laravel)
-/functions/main-functions.php
-/bcpadmin/config.php
-/adminbcall/config.php
-/adminbcall/functions/main-functions.php
-/adminbcall/blog/blog/db_connect.php
+# (à ne jamais versionner ; remplacés par le .env Laravel)
+/legacy/functions/main-functions.php
+/legacy/bcpadmin/config.php
+/legacy/adminbcall/config.php
+/legacy/adminbcall/functions/main-functions.php
+/legacy/adminbcall/blog/blog/db_connect.php
 
 # --- Données d'exécution du site legacy ---
-/compteur_visites.txt
-/compteur_visites.txt.tmp
+/legacy/compteur_visites.txt
+/legacy/compteur_visites.txt.tmp
 
-# --- Laravel (à venir) ---
+# --- Laravel ---
 /vendor/
 /node_modules/
+/public/build
 /public/hot
 /public/storage
 /storage/*.key
@@ -34,3 +37,11 @@ auth.json
 !/storage/logs/.gitignore
 /bootstrap/cache/*.php
 .phpunit.cache
+.phpunit.result.cache
+_ide_helper.php
+
+# Compteur de visites (runtime)
+/storage/app/compteur_visites.txt
+
+# SQLite local éventuel
+/database/*.sqlite*

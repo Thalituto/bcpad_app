@@ -1,0 +1,321 @@
+@extends('layouts.app', ['page' => 'realisation'])
+
+@section('title', 'BCPAD')
+
+@push('styles')
+<link rel="stylesheet" href="/assets/css/activites.css">
+<link rel="stylesheet" href="/assets/css/gallery.css">
+@endpush
+
+@section('content')
+<!-- Preloader Start -->
+    <!-- <div id="preloader-active">
+        <div class="preloader d-flex align-items-center justify-content-center">
+            <div class="preloader-inner position-relative">
+                <div class="preloader-circle"></div>
+                <div class="preloader-img pere-text">
+                    <img src="/assets/img/logo/logo.png" alt="">
+                </div>
+            </div>
+        </div>
+    </div> -->
+    <!-- Preloader Start -->
+
+     <header>
+        <!-- Header Start -->
+       <div class="header-area">
+            <div class="main-header ">
+                <div class="header-top top-bg d-none d-lg-block">
+                   <div class="container">
+                       <div class="col-xl-12">
+                        <div class="row d-flex justify-content-between align-items-center">
+                            <div class="header-info-left">
+                                <ul>     
+                                    <li>+243 81 51 26 433 </li>
+                                    <li>bcpad_cec@yahoo.fr</li>
+                                </ul>
+                            </div>
+                            <div class="header-info-right">
+                                <ul>     
+                                    <li>Lundi - Vendredi: 8:00 - 16:00 /fermer le week-end</li>
+                                </ul>
+                            </div>
+                       </div>
+                       </div>
+                   </div>
+                </div>
+               <div style="background-color:#fff" class="header-bottom  header-sticky">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <!-- Logo -->
+                            <div class="col-xl-2 col-lg-1 col-md-1">
+                                <div class="logo">
+                                <a href="{{ route('home') }}"><img src="/assets/img/logo/CEC.jpg" height="85px"alt=""></a>
+                                </div>
+                            </div>
+                            <div class="col-xl-8 col-lg-8 col-md-8">
+                                <!-- Main-menu -->
+                                <div class="main-menu f-right d-none d-lg-block">
+                                    <nav>
+                                        <ul id="navigation">                                                                                                                                     
+                                            <li><a href="{{ route('home') }}">Acceuil</a></li>
+                                      <li><a href="actualite.php">Actualités</a></li>
+                                            <li><a href="#">Activités</a>
+                                                <ul class="submenu">
+                                                    <li><a href="tep.php">TEP</a></li>
+                                                    <li><a href="#">PDL</a></li>
+                                                    <li><a href="loiorganique.php">Vulgarisation loi organique </a></li>
+                                                    <li><a href="#">Entrepreneuriat </a></li>
+                                                     <li><a href="#">Alphabétisation</a></li>
+                                                     <li><a href="#">Monitoring Droits Humains</a></li>
+                                                     <li><a href="#">Contrôle Citoyens</a></li>
+                                                     <li><a href="#">Appui au FONSDEV</a></li>
+                                                        <li><a href="#">Appui au MPME</a></li>
+                                                </ul>
+                                            </li>
+                                            
+                                            <li><a href="#">Services</a>
+                                                 <ul class="submenu">
+                                               <li><a href="Operateur.php">OPÉRATEUR</a></li>
+                                                    <li><a href="maitreoeuvre.php">MAITRE D'OEUVRE</a></li>
+                                                    <li><a href="maitreouvrage.php">MAITRE D'OUVRAGE DELEGUÉ</a></li>
+                                                     </ul>
+                                            </li>
+                                           
+                                            <li><a href="#">Qui sommes nous?</a>
+                                                <ul class="submenu">
+                                
+                                                 <li><a href="presentation.php">Présentation</a></li>
+                                                    <li><a href="historique.php">Historique</a></li>
+                                                        <li><a href="mission.php">Mission et Vision</a></li>
+                                                      <li><a href="valeurs.php">Valeurs</a></li>
+                    
+                                                    <li><a href="axeorientation.php"> AXES STRATEGIQUES DU BCPAD</a></li>
+                                                    <li><a href="organesdeliberants.php"> ORGANES DELIBERANTS DU BCPAD</a></li>
+                                                      <li><a href="personelbcpad.php">PERSONNEL DU BCPAD</a></li>
+                                                    
+                                                </ul>
+                                            </li>
+                                             <li><a href="contact.php">Contact</a></li>
+                                            
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>             
+                            <div class="col-xl-2 col-lg-3 col-md-3">
+                                <!-- Header-btn -->
+                                <div class="header-btn d-none d-lg-block">
+                                    <a href="gallerybcpad.php" class="get-btn">Gallerie projets</a>
+                                </div>
+                            </div>
+                            <!-- Mobile Menu -->
+                            <div class="col-12">
+                                <div class="mobile_menu d-block d-lg-none"></div>
+                            </div>
+                        </div>
+                    </div>
+               </div>
+            </div>
+       </div>
+        <!-- Header End -->
+    </header>
+    <main>
+
+        <!-- slider Area Start-->
+        <div class="slider-area ">
+            <!-- Mobile Menu -->
+            <div class="single-slider slider-height2 d-flex align-items-center" data-background="/assets/img/hero/Industries_hero.jpg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xl-12">
+                            <div class="hero-cap text-center">
+                                <h2>REALISATIONS DU BCPAD </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- slider Area End-->
+        <div class="whole-wrap">
+		<div class="container box_1170">
+
+            <section class="sample-text-area">
+		<div class="container box_1170">
+             <!--Premier-->
+			<h3 style="font-size:30px"class="text-heading">OS 1.Promotion des droits humains et renforcement de la bonne gouvernance</h3>
+            <h3 style="color: #f27420;">Objectifs liés à l’OS 1.</h3>
+			<p class="sample-text">
+				1.1.	Organiser des tribunes d’expression populaire (TEP) <br>
+                1.2.	Promouvoir le genre <br>
+                1.3.	Promouvoir les droits humainset la bonne gouvernance <br>
+                1.4.	Contribuer à la culture de la paix
+
+			</p><br>
+           <table>
+            
+            <td>
+               
+               <tr>jjjj</tr>
+               
+               <tr>bhhhhhh</tr>
+               
+               </td>
+            
+            
+            
+            
+            
+            
+            </table>
+             
+		</div>
+	</section>
+            </div>
+			</div>
+        <!--Mission -->
+    
+        <!-- mission fin-->
+
+    </main>
+    <footer>
+       <!-- Footer Start-->
+  <div class="footer-area footer-bg footer-padding">
+           <div class="container">
+               <div class="row d-flex justify-content-between">
+                   <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6">
+                      <div class="single-footer-caption mb-50">
+                        <div class="single-footer-caption mb-30">
+                            <div class="footer-tittle">
+                                <h4>Apropos </h4>
+                                <div class="footer-pera">
+                                    <ul>   <li> Le Bureau de Coordination des Projets et d’Appui aux actions de développement est:</li>
+ 	<li>Un Bureau Technique au rang des départements dans la CEC (BCPAD-CEC) ; </li>
+	<li>Une  Organisation Non Gouvernementale de Développement de la Communauté Evangélique du Congo (ONGD BCPAD-23ème CEC)</li> 
+</ul>
+
+                               </div>
+                            </div>
+                        </div>
+                         <!-- logo -->
+                       
+                      </div>
+                   </div>
+                   <div class="col-xl-3 col-lg-3 col-md-4 col-sm-5">
+                       <div class="single-footer-caption mb-50">
+                           <div class="footer-tittle">
+                               <h4>Contact Info</h4>
+                               <ul>
+
+
+                                   <li>
+                                   <p> Siège Social : Kongo Central  <br> 74 S.U du plan cadastral, 
+                                       en diagonale de l’hôpital IME, Cité de Kimpese, Territoire de Songololo</p>
+                                   </li>
+                                   <li><a href="#">Tél. (+243) 81 51 26 433/0974191243</a></li>
+                                   <li><a href="#"></a>E-mail : bcpad_cec@yahoo.fr  </li>
+                               </ul>
+                           </div>
+                       </div>
+                   </div>
+                   <div class="col-xl-3 col-lg-3 col-md-3 col-sm-5">
+                       <div class="single-footer-caption mb-50">
+                           <div class="footer-tittle">
+                               <h4>Liens Important</h4>
+                               <ul>
+                                   <li><a href="#"> Voir les projets</a></li>
+                                   <li><a href="#">Contactez nous</a></li>
+                                   <li><a href="#">Activités</a></li>
+                                   <li><a href="#">Services</a></li>
+                                   <li><a href="#">Support</a></li>
+                               </ul>
+                           </div>
+                       </div>
+                   </div>
+                   <div class="col-xl-3 col-lg-3 col-md-4 col-sm-5">
+                       <div class="single-footer-caption mb-50">
+                           <div class="footer-tittle">
+                               <h4>Partenaires</h4>
+                               <div class="footer-pera footer-pera2">
+                                  <ul>
+                                    
+                                 <img src="/assets/img/logo/suede.jpg" height="60px">
+                                      
+                                        
+                                 <img src="/assets/img/logo/ctb.jpg" height="60px">
+                                     
+                                       
+                                 <img src="/assets/img/logo/japon.png" height="60px" width="80px">
+                                     
+                                   </ul>
+                                  
+                                   <br>
+                                     <ul>
+                                    
+                                 <img src="/assets/img/logo/bceco.jpg" height="60px"  width="80px">
+                                      
+                                        
+                                 <img src="/assets/img/logo/worldbank.png" height="60px" width="70px">
+                                     
+                                       
+                                 <img src="/assets/img/logo/undps.png" height="60px">
+                                     
+                                   </ul>
+                                    <br>
+                                    <ul>
+                                    
+                                 <img src="/assets/img/logo/fs.jpg" height="60px"  width="80px">
+                                      
+                                        
+                                 <img src="/assets/img/logo/unicef.jpg" height="60px" width="70px">
+                                     
+                                       
+                                 <img src="/assets/img/logo/usaid.png" height="60px">
+                                     
+                                   </ul>
+                                   <br>
+                                   
+                                   <img src="/assets/img/logo/wovision.png" height="60px">
+                            </div>
+                            <!-- Form -->
+                            <div class="footer-form" >
+                               
+                            </div>
+                           </div>
+                       </div>
+                   </div>
+               </div>
+           </div>
+       </div>
+      
+       <!-- footer-bottom aera -->
+       <div class="footer-bottom-area footer-bg">
+           <div class="container">
+               <div class="footer-border">
+                    <div class="row d-flex justify-content-between align-items-center">
+                        <div class="col-xl-10 col-lg-10 ">
+                            <div class="footer-copy-right">
+                                <p><!-- licence  -->
+  Copyright &copy;<script>document.write(new Date().getFullYear());</script> Tout droit reservé|  <i class="ti-heart" aria-hidden="true"> </i> by_Thaliservices
+  <!--lien reseaux sociaux --></p>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-lg-2">
+                            <div class="footer-social f-right">
+                                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                <a href="#"><i class="fab fa-twitter"></i></a>
+                                <a href="#"><i class="fab fa-youtube"></i></a>
+                               
+                            </div>
+                        </div>
+                    </div>
+               </div>
+           </div>
+       </div>
+       <!-- Footer End-->
+   </footer>
+   
+	<!-- JS here -->
+	
+		<!-- All JS Custom Plugins Link Here here -->
+@endsection
