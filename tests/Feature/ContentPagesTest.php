@@ -59,4 +59,17 @@ class ContentPagesTest extends TestCase
             $response->assertSee($name);
         }
     }
+
+    public function test_personnel_page_displays_the_key_staff_experience_and_diploma_table(): void
+    {
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Liste du personnel clé')
+            ->assertSee('Expérience professionnelle')
+            ->assertSee('Diplôme')
+            ->assertSee('Ir Vigny MUZANDI LUVINGILA')
+            ->assertSee('27 ans')
+            ->assertSee('Architecte')
+            ->assertSee('Rose MINA');
+    }
 }

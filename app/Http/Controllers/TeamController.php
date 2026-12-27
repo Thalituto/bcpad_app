@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\StaffProfile;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -16,6 +17,7 @@ class TeamController extends Controller
         return view('pages.personelbcpad', [
             'page' => 'personelbcpad',
             'members' => $this->members(Member::GROUP_KEY),
+            'profiles' => $this->profiles(),
         ]);
     }
 
@@ -28,6 +30,23 @@ class TeamController extends Controller
             'page' => 'personelbcpadb',
             'members' => $this->members(Member::GROUP_POOLS),
         ]);
+    }
+
+    /**
+     * Liste « personnel clé » (expérience professionnelle et diplôme).
+     *
+     * @return Collection<int, StaffProfile>
+     */
+    private function profiles(): Collection
+    {
+        if (! StaffProfile::query()->exists()) {
+            return collect(StaffProfile::DEFAULTS)
+                ->sortBy('position')
+                ->values()
+                ->map(static fn (array $attributes): StaffProfile => new StaffProfile($attributes));
+        }
+
+        return StaffProfile::query()->ordered()->get();
     }
 
     /**

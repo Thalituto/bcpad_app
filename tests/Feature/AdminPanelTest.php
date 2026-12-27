@@ -9,6 +9,8 @@ use App\Filament\Resources\Messages\Pages\ViewMessage;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Slides\Pages\CreateSlide;
+use App\Filament\Resources\StaffProfiles\Pages\CreateStaffProfile;
+use App\Filament\Resources\StaffProfiles\Pages\EditStaffProfile;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
@@ -19,6 +21,7 @@ use App\Models\Message;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Slide;
+use App\Models\StaffProfile;
 use App\Models\User;
 use App\Models\Video;
 use Filament\Actions\DeleteAction;
@@ -77,6 +80,8 @@ class AdminPanelTest extends TestCase
             '/admin/slides/create',
             '/admin/members',
             '/admin/members/create',
+            '/admin/staff-profiles',
+            '/admin/staff-profiles/create',
             '/admin/messages',
             '/admin/users',
             '/admin/users/create',
@@ -112,6 +117,7 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/users')->assertForbidden();
         $this->get('/admin/slides')->assertForbidden();
         $this->get('/admin/members')->assertForbidden();
+        $this->get('/admin/staff-profiles')->assertForbidden();
         $this->get('/admin/videos')->assertForbidden();
         $this->get('/admin/activities')->assertForbidden();
         $this->get('/admin/reglages')->assertForbidden();
@@ -420,6 +426,50 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Animateur De Pool')
             ->assertDontSee('Membre Clé Actif');
+    }
+
+    public function test_admin_can_create_update_and_delete_a_key_staff_profile(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreateStaffProfile::class)
+            ->fillForm([
+                'designation' => 'Ir Vigny MUZANDI LUVINGILA',
+                'experience' => '20 ans',
+                'diploma' => 'Architecte',
+                'position' => 4,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $profile = StaffProfile::query()->sole();
+        $this->assertDatabaseHas('activities', ['action' => 'staff-profile.created']);
+
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Liste du personnel clé')
+            ->assertSee('Ir Vigny MUZANDI LUVINGILA')
+            ->assertSee('20 ans')
+            ->assertSee('Architecte');
+
+        Livewire::test(EditStaffProfile::class, ['record' => $profile->getKey()])
+            ->fillForm([
+                'designation' => 'Ir Vigny MUZANDI LUVINGILA',
+                'experience' => '21 ans',
+                'diploma' => 'Architecte (INBTP)',
+                'position' => 4,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('staff_profiles', ['id' => $profile->getKey(), 'experience' => '21 ans']);
+        $this->get('/personnel')->assertSee('21 ans')->assertSee('Architecte (INBTP)');
+
+        Livewire::test(EditStaffProfile::class, ['record' => $profile->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertDatabaseMissing('staff_profiles', ['id' => $profile->getKey()]);
+        $this->assertDatabaseHas('activities', ['action' => 'staff-profile.deleted']);
     }
 
     public function test_opening_a_message_marks_it_as_read_and_logs_it(): void

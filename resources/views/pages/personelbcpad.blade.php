@@ -51,5 +51,41 @@
             </div>
         </div>
     </section>
+
+    <section class="m-section m-page m-page--muted">
+        <div class="container">
+            <header class="m-head">
+                <div class="m-head__text">
+                    <span class="m-head__rule"></span>
+                    <h2>Liste du personnel clé</h2>
+                </div>
+            </header>
+
+            <div class="m-table-wrap">
+                <table class="m-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Désignation</th>
+                            <th scope="col">Expérience professionnelle</th>
+                            <th scope="col">Diplôme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($profiles as $profile)
+                            <tr>
+                                <td data-label="Désignation"><strong>{{ $profile->designation }}</strong></td>
+                                <td data-label="Expérience professionnelle">{{ $profile->experience ?: '—' }}</td>
+                                <td data-label="Diplôme">{{ $profile->diploma ?: '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3">Aucune information enregistrée.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </main>
 @endsection

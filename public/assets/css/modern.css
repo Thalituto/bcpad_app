@@ -3014,6 +3014,68 @@ button:focus-visible,
     margin-bottom: 0;
 }
 
+/* Tableau « Liste du personnel clé » */
+
+.m-page--muted {
+    background: var(--m-surface);
+}
+
+.m-table-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    box-shadow: var(--m-shadow-soft);
+}
+
+.m-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-family: var(--m-font-body);
+    font-size: 15px;
+}
+
+.m-table thead th {
+    padding: 16px 22px;
+    background: var(--m-navy);
+    color: #ffffff;
+    font-family: var(--m-font-head);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.m-table tbody td {
+    padding: 16px 22px;
+    border-top: 1px solid var(--m-line);
+    color: var(--m-ink);
+    line-height: 1.55;
+    vertical-align: top;
+}
+
+.m-table tbody tr:nth-child(even) td {
+    background: #fafbfe;
+}
+
+.m-table tbody td:first-child {
+    width: 32%;
+}
+
+.m-table tbody td:first-child strong {
+    color: var(--m-navy);
+    font-weight: 600;
+}
+
+.m-table tbody td:nth-child(2) {
+    width: 18%;
+    color: var(--m-orange-dark);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 /* Bandeau d'appel à l'action */
 
 .m-cta {
@@ -3477,6 +3539,70 @@ button:focus-visible,
 
     .m-contact-map {
         margin-top: 36px;
+    }
+}
+
+
+@media (max-width: 767.98px) {
+    .m-table-wrap {
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .m-table {
+        display: block;
+    }
+
+    .m-table thead {
+        display: none;
+    }
+
+    .m-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .m-table tbody tr {
+        display: block;
+        padding: 14px 16px;
+        background: #ffffff;
+        border: 1px solid var(--m-line);
+        border-radius: 14px;
+        box-shadow: 0 12px 28px -26px rgba(2, 26, 71, .45);
+    }
+
+    .m-table tbody td {
+        display: block;
+        width: auto !important;
+        padding: 4px 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        white-space: normal !important;
+    }
+
+    .m-table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        color: var(--m-muted);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .m-table tbody td:first-child {
+        padding-bottom: 8px !important;
+        font-family: var(--m-font-head);
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .m-table tbody tr:nth-child(even) td {
+        background: transparent;
     }
 }
 
