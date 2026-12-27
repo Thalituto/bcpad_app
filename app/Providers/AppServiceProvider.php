@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with('siteInfo', Setting::siteInfo());
         });
 
+        View::composer('pages.contact', function ($view): void {
+            $view->with('contactInfo', Setting::contactPageInfo());
+        });
+
         // Limitation des requêtes sur les pages publiques (par IP).
         RateLimiter::for('public-site', fn (Request $request): Limit => Limit::perMinute(180)->by($request->ip()));
 

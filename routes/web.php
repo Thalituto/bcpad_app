@@ -4,6 +4,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,8 +21,6 @@ $staticPages = [
     'valeurs' => 'valeurs',
     'axeorientation' => 'axes-strategiques',
     'organesdeliberants' => 'organes-deliberants',
-    'personelbcpad' => 'personnel',
-    'personelbcpadb' => 'personnel-b',
     'partenaires' => 'partenaires',
     'Operateur' => 'operateur',
     'maitreoeuvre' => 'maitre-oeuvre',
@@ -48,6 +47,9 @@ Route::middleware('throttle:public-site')->group(function () use ($staticPages):
 
     Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
     Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
+
+    Route::get('/personnel', [TeamController::class, 'key'])->name('pages.personelbcpad');
+    Route::get('/personnel-b', [TeamController::class, 'pools'])->name('pages.personelbcpadb');
 
     foreach ($staticPages as $key => $uri) {
         Route::view('/'.$uri, 'pages.'.$key, ['page' => $key])->name('pages.'.$key);

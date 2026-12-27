@@ -118,6 +118,9 @@ class ActivityResource extends Resource
             'message.read' => 'Message lu',
             'message.unread' => 'Message non lu',
             'message.deleted' => 'Message supprimé',
+            'member.created' => 'Membre ajouté',
+            'member.updated' => 'Membre modifié',
+            'member.deleted' => 'Membre supprimé',
         ];
     }
 

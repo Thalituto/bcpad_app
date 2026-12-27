@@ -18,14 +18,15 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Http/Controllers/HomeController.php` | Accueil (2 derniers articles publiés) |
 | `app/Http/Controllers/PostController.php` | Actualités paginées (`/actualites`) et détail (`/actualites/{id}`) |
 | `app/Http/Controllers/ContactController.php` | Traitement du formulaire de contact |
+| `app/Http/Controllers/TeamController.php` | Pages Personnel (`/personnel`, `/personnel-b`) depuis la table `members` |
 | `app/Http/Controllers/LegacyRedirectController.php` | Redirections 301 depuis `index.php?page=...` |
-| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Setting`, `Activity` |
+| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Setting`, `Activity` |
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, messages) |
 | `app/Mail/NewContactMessage.php` | Notification e-mail d'un nouveau message de contact |
 | `app/Console/Commands/ImportLegacyContent.php` | Import des comptes et articles depuis la base legacy |
 | `app/Services/VisitCounter.php` | Compteur de visites (`storage/app/compteur_visites.txt`), affiché uniquement dans le tableau de bord admin |
-| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Messages, Utilisateurs, Vidéos, Journal d'activité |
-| `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête + destinataire du formulaire de contact) |
+| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Messages, Utilisateurs, Vidéos, Journal d'activité |
+| `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête, informations de la page Contact, destinataire du formulaire) |
 | `app/Filament/Widgets/StatsOverview.php` | Indicateurs du tableau de bord |
 | `resources/views/layouts/app.blade.php` | Layout unique du site public |
 | `resources/views/partials/` | `topbar`, `footer`, `styles`, `scripts`, `gallery`, `lightbox` |
@@ -35,7 +36,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `public/assets`, `public/assetsgallery`, `public/img` | Ressources du site (mêmes URLs qu'avant) ; `assets/css/modern.css` et `assets/js/modern.js` portent le design moderne (en-tête, héros, accueil, actualités, article, galeries) |
 | `public/img/posts/` | Images des articles (upload du backoffice) |
 | `legacy/` | Ancien site PHP natif et anciens backoffs (`bcpadmin`, `adminbcall`), conservés pour référence uniquement — **ne pas exécuter en production** |
-| `tests/Feature/` | 68 tests : pages publiques, blog, redirections, contact, galeries, backoffice |
+| `tests/Feature/` | 85 tests : pages publiques, blog, redirections, contact, galeries, pages de contenu, backoffice |
 
 ## URLs publiques
 
@@ -62,16 +63,18 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 |---|---|---|
 | Tableau de bord (statistiques) | ✅ | ✅ |
 | Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
+| Personnel (photos, noms, fonctions, section, ordre, activation) | ✅ | ❌ |
 | Articles : créer, modifier | ✅ | ✅ |
 | Articles : supprimer | ✅ | ❌ |
 | Messages de contact : consulter (l'ouverture marque comme lu) | ✅ | ✅ |
 | Messages de contact : supprimer | ✅ | ❌ |
 | Vidéos (liste gérée depuis l'admin) | ✅ | ❌ |
 | Utilisateurs (création, rôles, mots de passe) | ✅ | ❌ |
-| Réglages du site (téléphone, e-mail et horaires de l'en-tête ; e-mail destinataire du contact) | ✅ | ❌ |
+| Réglages du site (téléphone, e-mail et horaires de l'en-tête ; informations affichées sur la page Contact ; e-mail destinataire) | ✅ | ❌ |
 | Journal d'activité | ✅ | ❌ |
 
-- **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage (glisser-déposer) et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
+- **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
+- **Personnel** : ajout, modification et suppression des membres (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, section « Personnel clé » = `/personnel` ou « Pools et services » = `/personnel-b`, ordre d'affichage, activation). Les 16 membres historiques sont fournis par `TeamMemberSeeder` ; tant que la table est vide pour une section, la page publique affiche la liste historique.
 - **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, messages) ainsi que les messages reçus/lus.
@@ -88,6 +91,8 @@ php artisan key:generate
 # Base cible (schéma Laravel) + base source (dump legacy importé tel quel)
 php artisan migrate
 php artisan bcpad:import-legacy --fresh   # comptes + articles depuis la connexion "legacy"
+php artisan db:seed --class=SlideSeeder --force
+php artisan db:seed --class=TeamMemberSeeder --force
 php artisan filament:assets               # publie les assets Filament (non versionnés)
 
 php artisan serve
@@ -108,10 +113,11 @@ vendor/bin/pint --format agent
 - **Héros** : carrousel de la page d'accueil piloté par les slides de l'admin ; pages intérieures avec bandeau dégradé bleu nuit/orange (l'ancienne photo `Industries_hero.jpg` n'est plus utilisée).
 - **Accueil** : cartes de services, actualités en cartes compactes (image à gauche), galerie de réalisations, vidéo (vignette cliquable vers YouTube), mission du BCPAD et chiffres clés.
 - **Actualités** : article à la une + grille de cartes, pagination moderne ; page article avec photo entière (non recadrée) et visionneuse plein écran au clic, partage, articles associés.
+- **Contact** : formulaire, encart d'informations (adresse, téléphone, e-mails) paramétrable dans l'admin, photo de localisation sous le formulaire, chiffres clés.
 - **Galeries** : `/galerie`, `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
 - **Pages de contenu modernisées** (mêmes composants graphiques que le reste du site : bandeau avec fil d'Ariane, cartes, listes, frise chronologique, grilles de photos, appels à l'action) :
   - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
-  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs, Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel et Personnel — pools et services (cartes équipe).
+  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel et Personnel — pools et services (cartes équipe alimentées par l'admin).
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
 - **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
 
@@ -129,7 +135,7 @@ vendor/bin/pint --format agent
 1. Passer le compte en **PHP 8.3 ou 8.4** (cPanel → Sélectionner une version de PHP → Apply).
 2. Faire pointer le domaine sur le dossier `public/` (ou placer le contenu de `public/` à la racine web et le reste de l'application hors webroot).
 3. Renseigner `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `DB_*`, `LEGACY_DB_*` le temps de l'import, `MAIL_*` SMTP, `CONTACT_RECIPIENT_EMAIL`).
-4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan filament:assets`, puis `php artisan optimize`.
+4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
 5. S'assurer que `public/img/posts` et `storage/` sont inscriptibles par PHP (uploads et compteur de visites).
 6. Ne pas déployer `legacy/` ni les fichiers de développement (`tests/`, `node_modules/`, etc.).
 

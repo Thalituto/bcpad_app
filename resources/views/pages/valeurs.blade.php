@@ -21,30 +21,27 @@
 
     <section class="m-section m-page">
         <div class="container">
-            <div class="m-split m-split--top">
-                <figure class="m-figure m-figure--offset">
-                    <img src="/assets/img/mission/histo.jpg" alt="Valeurs du BCPAD" loading="lazy">
-                </figure>
-                <div class="m-values-list">
-                    <span class="m-rule"></span>
-                    <h2>Valeurs</h2>
+            <div class="m-narrow">
+                <span class="m-rule"></span>
+                <h2>Valeurs</h2>
+            </div>
 
-                    <article class="m-card">
-                        <span class="m-card__num">01</span>
-                        <h3>L’Éthique chrétienne</h3>
-                        <p>La Parole de Dieu est le fondement de notre norme de conduite et de philosophie morale.</p>
-                    </article>
-                    <article class="m-card">
-                        <span class="m-card__num">02</span>
-                        <h3>Le travail et la prière (Sala – Sambila)</h3>
-                        <p>Les deux réalités sont indissociables. Le travail est reconnu non comme une corvée, une punition ou une malédiction, mais comme une vocation noble de dur labeur.</p>
-                    </article>
-                    <article class="m-card">
-                        <span class="m-card__num">03</span>
-                        <h3>Le respect de la dignité humaine</h3>
-                        <p>Ce qui implique la justice, la transparence et la redevabilité à tous égards.</p>
-                    </article>
-                </div>
+            <div class="m-cards m-cards--3" style="margin-top: 26px;">
+                <article class="m-card">
+                    <span class="m-card__num">01</span>
+                    <h3>L’Éthique chrétienne</h3>
+                    <p>La Parole de Dieu est le fondement de notre norme de conduite et de philosophie morale.</p>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__num">02</span>
+                    <h3>Le travail et la prière (Sala – Sambila)</h3>
+                    <p>Les deux réalités sont indissociables. Le travail est reconnu non comme une corvée, une punition ou une malédiction, mais comme une vocation noble de dur labeur.</p>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__num">03</span>
+                    <h3>Le respect de la dignité humaine</h3>
+                    <p>Ce qui implique la justice, la transparence et la redevabilité à tous égards.</p>
+                </article>
             </div>
         </div>
     </section>

@@ -29,4 +29,22 @@ return [
         'opening_hours' => env('SITE_OPENING_HOURS', 'Lundi - Vendredi: 8:00 - 16:00 / fermer le week-end'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Bloc d'informations de la page Contact
+    |--------------------------------------------------------------------------
+    |
+    | Valeurs par défaut, surchargeables depuis le backoffice (Réglages).
+    |
+    */
+
+    'contact_page' => [
+        'address_title' => env('CONTACT_ADDRESS_TITLE', 'REPUBLIQUE DEMOCRATIQUE DU CONGO .'),
+        'address' => env('CONTACT_ADDRESS', 'Cité de Kimpese, Territoire de Songololo, Kongo Central'),
+        'phone' => env('CONTACT_PAGE_PHONE', '(+243) 81 51 26 433 : 097419124'),
+        'phone_label' => env('CONTACT_PAGE_PHONE_LABEL', 'contact'),
+        'emails' => env('CONTACT_PAGE_EMAILS', 'bcpad_cec@yahoo.fr/ tutomah@yahoo.fr'),
+        'email_label' => env('CONTACT_PAGE_EMAIL_LABEL', 'Envoyez nous un message'),
+    ],
+
 ];

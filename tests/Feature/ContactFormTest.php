@@ -13,13 +13,17 @@ class ContactFormTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_contact_page_displays_the_form(): void
+    public function test_contact_page_displays_the_form_and_contact_information(): void
     {
         $this->get('/contact')
             ->assertOk()
             ->assertSee('id="contact-form"', false)
             ->assertSee('name="message"', false)
-            ->assertSee('Envoyer');
+            ->assertSee('Envoyer')
+            ->assertSee('REPUBLIQUE DEMOCRATIQUE DU CONGO .')
+            ->assertSee('(+243) 81 51 26 433 : 097419124')
+            ->assertSee('bcpad_cec@yahoo.fr/ tutomah@yahoo.fr')
+            ->assertSee('Envoyez nous un message');
     }
 
     public function test_a_contact_message_is_stored_and_sent_to_the_configured_recipient(): void

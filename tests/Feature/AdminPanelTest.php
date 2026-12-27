@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\Members\Pages\CreateMember;
+use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Messages\Pages\ViewMessage;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\PostResource;
@@ -12,12 +14,14 @@ use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
 use App\Filament\Widgets\StatsOverview;
 use App\Models\Activity;
+use App\Models\Member;
 use App\Models\Message;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Slide;
 use App\Models\User;
 use App\Models\Video;
+use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -71,6 +75,8 @@ class AdminPanelTest extends TestCase
             '/admin/posts/create',
             '/admin/slides',
             '/admin/slides/create',
+            '/admin/members',
+            '/admin/members/create',
             '/admin/messages',
             '/admin/users',
             '/admin/users/create',
@@ -105,6 +111,7 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/users')->assertForbidden();
         $this->get('/admin/slides')->assertForbidden();
+        $this->get('/admin/members')->assertForbidden();
         $this->get('/admin/videos')->assertForbidden();
         $this->get('/admin/activities')->assertForbidden();
         $this->get('/admin/reglages')->assertForbidden();
@@ -299,6 +306,120 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Nouveau slide')
             ->assertSee('Un sous-titre de présentation.');
+    }
+
+    public function test_admin_can_update_contact_page_information_and_contact_page_displays_it(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm([
+                'phone' => '+243 81 51 26 433',
+                'header_email' => 'bcpad_cec@yahoo.fr',
+                'opening_hours' => 'Lundi - Vendredi: 8:00 - 16:00',
+                'contact_email' => 'contact@bcpad.test',
+                'contact_address_title' => 'Siège du BCPAD',
+                'contact_address' => 'Kimpese, Kongo Central',
+                'contact_phone' => '+243 00 00 00 000',
+                'contact_phone_label' => 'Appelez-nous',
+                'contact_emails' => 'info@bcpad.test / contact@bcpad.test',
+                'contact_email_label' => 'Écrivez-nous',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('+243 00 00 00 000', Setting::get('contact_phone'));
+
+        $this->get('/contact')
+            ->assertOk()
+            ->assertSee('Siège du BCPAD')
+            ->assertSee('Kimpese, Kongo Central')
+            ->assertSee('+243 00 00 00 000')
+            ->assertSee('Appelez-nous')
+            ->assertSee('info@bcpad.test / contact@bcpad.test')
+            ->assertSee('Écrivez-nous')
+            ->assertDontSee('(+243) 81 51 26 433 : 097419124');
+    }
+
+    public function test_admin_can_create_a_team_member_with_a_photo(): void
+    {
+        Storage::fake('uploads');
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreateMember::class)
+            ->fillForm([
+                'photo' => UploadedFile::fake()->image('membre.jpg', 600, 800),
+                'name' => 'Nouveau Membre',
+                'role' => 'Chargé de mission',
+                'group' => Member::GROUP_KEY,
+                'position' => 9,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $member = Member::query()->sole();
+
+        $this->assertSame('Nouveau Membre', $member->name);
+        $this->assertSame('Chargé de mission', $member->role);
+        $this->assertSame(Member::GROUP_KEY, $member->group);
+        $this->assertStringStartsWith('assets/img/team/', $member->photo);
+        Storage::disk('uploads')->assertExists($member->photo);
+        $this->assertDatabaseHas('activities', ['action' => 'member.created']);
+
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Nouveau Membre')
+            ->assertSee('Chargé de mission');
+    }
+
+    public function test_admin_can_update_and_delete_a_team_member(): void
+    {
+        $this->actingAs($this->admin());
+        $member = Member::factory()->create(['name' => 'Ancien Nom', 'role' => 'Ancienne fonction']);
+
+        Livewire::test(EditMember::class, ['record' => $member->getKey()])
+            ->fillForm([
+                'name' => 'Nom Mis À Jour',
+                'role' => 'Nouvelle fonction',
+                'group' => Member::GROUP_KEY,
+                'position' => 2,
+                'is_active' => true,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('members', ['id' => $member->getKey(), 'name' => 'Nom Mis À Jour', 'role' => 'Nouvelle fonction']);
+        $this->assertDatabaseHas('activities', ['action' => 'member.updated']);
+
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Nom Mis À Jour')
+            ->assertDontSee('Ancien Nom');
+
+        Livewire::test(EditMember::class, ['record' => $member->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertDatabaseMissing('members', ['id' => $member->getKey()]);
+        $this->assertDatabaseHas('activities', ['action' => 'member.deleted']);
+    }
+
+    public function test_personnel_pages_list_members_by_group_and_hide_inactive_ones(): void
+    {
+        Member::factory()->create(['name' => 'Membre Clé Actif', 'group' => Member::GROUP_KEY, 'position' => 1]);
+        Member::factory()->inactive()->create(['name' => 'Membre Clé Masqué', 'group' => Member::GROUP_KEY]);
+        Member::factory()->pools()->create(['name' => 'Animateur De Pool', 'group' => Member::GROUP_POOLS]);
+
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Membre Clé Actif')
+            ->assertDontSee('Membre Clé Masqué')
+            ->assertDontSee('Animateur De Pool');
+
+        $this->get('/personnel-b')
+            ->assertOk()
+            ->assertSee('Animateur De Pool')
+            ->assertDontSee('Membre Clé Actif');
     }
 
     public function test_opening_a_message_marks_it_as_read_and_logs_it(): void

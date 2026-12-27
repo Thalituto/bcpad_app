@@ -38,6 +38,23 @@ class Setting extends Model
     }
 
     /**
+     * Informations affichées dans le bloc de contact de la page Contact.
+     *
+     * @return array{address_title: string, address: string, phone: string, phone_label: string, emails: string, email_label: string}
+     */
+    public static function contactPageInfo(): array
+    {
+        return [
+            'address_title' => (string) (static::get('contact_address_title') ?: config('bcpad.contact_page.address_title')),
+            'address' => (string) (static::get('contact_address') ?: config('bcpad.contact_page.address')),
+            'phone' => (string) (static::get('contact_phone') ?: config('bcpad.contact_page.phone')),
+            'phone_label' => (string) (static::get('contact_phone_label') ?: config('bcpad.contact_page.phone_label')),
+            'emails' => (string) (static::get('contact_emails') ?: config('bcpad.contact_page.emails')),
+            'email_label' => (string) (static::get('contact_email_label') ?: config('bcpad.contact_page.email_label')),
+        ];
+    }
+
+    /**
      * Coordonnées affichées dans l'en-tête et le pied de page du site.
      *
      * @return array{phone: string, email: string, hours: string}

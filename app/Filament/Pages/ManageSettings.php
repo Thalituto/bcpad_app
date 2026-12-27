@@ -46,12 +46,19 @@ class ManageSettings extends Page
     public function mount(): void
     {
         $siteInfo = Setting::siteInfo();
+        $contactInfo = Setting::contactPageInfo();
 
         $this->form->fill([
             'contact_email' => Setting::get('contact_email', config('bcpad.contact_email')),
             'phone' => $siteInfo['phone'],
             'header_email' => $siteInfo['email'],
             'opening_hours' => $siteInfo['hours'],
+            'contact_address_title' => $contactInfo['address_title'],
+            'contact_address' => $contactInfo['address'],
+            'contact_phone' => $contactInfo['phone'],
+            'contact_phone_label' => $contactInfo['phone_label'],
+            'contact_emails' => $contactInfo['emails'],
+            'contact_email_label' => $contactInfo['email_label'],
         ]);
     }
 
@@ -74,6 +81,34 @@ class ManageSettings extends Page
                             ->maxLength(255),
                         TextInput::make('opening_hours')
                             ->label("Horaires d'ouverture")
+                            ->required()
+                            ->maxLength(255),
+                    ]),
+                Section::make('Page Contact — informations affichées')
+                    ->description('Coordonnées affichées à côté du formulaire sur la page Contact du site.')
+                    ->schema([
+                        TextInput::make('contact_address_title')
+                            ->label('Adresse — titre')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('contact_address')
+                            ->label('Adresse — texte')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('contact_phone')
+                            ->label('Téléphone')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('contact_phone_label')
+                            ->label('Téléphone — libellé')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('contact_emails')
+                            ->label('Adresse(s) e-mail affichée(s)')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('contact_email_label')
+                            ->label('E-mail — libellé')
                             ->required()
                             ->maxLength(255),
                     ]),
@@ -119,6 +154,12 @@ class ManageSettings extends Page
         Setting::set('phone', $state['phone']);
         Setting::set('header_email', $state['header_email']);
         Setting::set('opening_hours', $state['opening_hours']);
+        Setting::set('contact_address_title', $state['contact_address_title']);
+        Setting::set('contact_address', $state['contact_address']);
+        Setting::set('contact_phone', $state['contact_phone']);
+        Setting::set('contact_phone_label', $state['contact_phone_label']);
+        Setting::set('contact_emails', $state['contact_emails']);
+        Setting::set('contact_email_label', $state['contact_email_label']);
 
         Notification::make()
             ->title('Réglages enregistrés')

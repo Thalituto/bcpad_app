@@ -19,18 +19,6 @@
         </div>
     </section>
 
-    @php
-        $team = [
-            ['image' => '/assets/img/team/A.jpg', 'name' => 'Ir. Sylvain TUTONDELE MAHEMA', 'role' => 'Coordinateur'],
-            ['image' => '/assets/img/team/B.jpg', 'name' => 'Simon NLEMVO NKAMBU', 'role' => 'Chargé des programmes'],
-            ['image' => '/assets/img/team/C.jpg', 'name' => 'TDR Justin MAYEMBA NLANDU', 'role' => 'Chargé d’études et capitalisation'],
-            ['image' => '/assets/img/team/E.jpg', 'name' => 'Samson BAYAKIDI BATOMENE', 'role' => 'Responsable Administratif et Financier'],
-            ['image' => '/assets/img/team/rn.jpg', 'name' => 'Roger MAYANGI MUANDA', 'role' => 'Secrétaire Technique Bureau d’Études'],
-            ['image' => '/assets/img/team/G.jpg', 'name' => 'Flodin BITALA NTONTOLO', 'role' => 'Chef du personnel du BCPAD'],
-            ['image' => '/assets/img/team/F.jpg', 'name' => 'Rosalie MINA LUNZAYILADIO', 'role' => 'Logisticienne'],
-            ['image' => '/assets/img/team/H.jpg', 'name' => 'Norbert LUNSEVILA MAYENIKINI', 'role' => 'Chef de service Communication et Ressources humaines'],
-        ];
-    @endphp
 
     <section class="m-section m-page">
         <div class="container">
@@ -44,13 +32,20 @@
             </div>
 
             <div class="m-team-grid">
-                @foreach ($team as $member)
+                @foreach ($members as $member)
                     <article class="m-team-card">
-                        <img src="{{ $member['image'] }}" alt="{{ $member['name'] }} — {{ $member['role'] }}" loading="lazy">
-                        <div class="m-team-card__body">
-                            <strong>{{ $member['name'] }}</strong>
-                            <span>{{ $member['role'] }}</span>
-                        </div>
+                        @if (filled($member->name))
+                            <img src="{{ $member->photoUrl() }}" alt="{{ $member->name }} — {{ $member->role }}" loading="lazy">
+                            <div class="m-team-card__body">
+                                <strong>{{ $member->name }}</strong>
+                                <span>{{ $member->role }}</span>
+                            </div>
+                        @else
+                            <img src="{{ $member->photoUrl() }}" alt="{{ $member->role }}" loading="lazy">
+                            <div class="m-team-card__body">
+                                <strong>{{ $member->role }}</strong>
+                            </div>
+                        @endif
                     </article>
                 @endforeach
             </div>
