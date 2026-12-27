@@ -32,14 +32,14 @@ class Member extends Model
         ['name' => 'Flodin BITALA NTONTOLO', 'role' => 'Chef du personnel du BCPAD', 'photo' => 'assets/img/team/G.jpg', 'position' => 6],
         ['name' => 'Rosalie MINA LUNZAYILADIO', 'role' => 'Logisticienne', 'photo' => 'assets/img/team/F.jpg', 'position' => 7],
         ['name' => 'Norbert LUNSEVILA MAYENIKINI', 'role' => 'Chef de service Communication et Ressources humaines', 'photo' => 'assets/img/team/H.jpg', 'position' => 8],
-        ['name' => 'William MAZAYAKANA NOTA', 'role' => 'Consultant Auditeur interne', 'photo' => 'assets/img/team/J.jpg', 'position' => 1],
-        ['name' => 'Ferdinand NZAU MPEZO', 'role' => 'Magasinier du BCPAD', 'photo' => 'assets/img/team/L.jpg', 'position' => 2],
-        ['name' => 'Abrahama MATONDO', 'role' => 'Logisticien BCPAD ONGD', 'photo' => 'assets/img/team/I.jpg', 'position' => 3],
-        ['name' => null, 'role' => 'Directeur de l’école populaire de Kasi-PRODAK', 'photo' => 'assets/img/team/K.jpg', 'position' => 4],
-        ['name' => 'Franck LUKALAKIESE DISWASANI', 'role' => 'Animateur de Pool de Matadi', 'photo' => 'assets/img/team/M.jpg', 'position' => 5],
-        ['name' => 'Scott LUWAWU NZEZA', 'role' => 'Animatrice, Sous-Pool de Kimpese', 'photo' => 'assets/img/team/N.jpg', 'position' => 6],
-        ['name' => 'Vital NSIMBA NSUMBU LUTANGU', 'role' => 'Animateur de Pool de Luozi', 'photo' => 'assets/img/team/O.jpg', 'position' => 7],
-        ['name' => 'Judith MANEKA NZUZI', 'role' => 'Animatrice du Sous-Pool de Sundi-Lutete', 'photo' => 'assets/img/team/P.jpg', 'position' => 8],
+        ['name' => 'William MAZAYAKANA NOTA', 'role' => 'Consultant Auditeur interne', 'photo' => 'assets/img/team/J.jpg', 'position' => 9],
+        ['name' => 'Ferdinand NZAU MPEZO', 'role' => 'Magasinier du BCPAD', 'photo' => 'assets/img/team/L.jpg', 'position' => 10],
+        ['name' => 'Abrahama MATONDO', 'role' => 'Logisticien BCPAD ONGD', 'photo' => 'assets/img/team/I.jpg', 'position' => 11],
+        ['name' => null, 'role' => 'Directeur de l’école populaire de Kasi-PRODAK', 'photo' => 'assets/img/team/K.jpg', 'position' => 12],
+        ['name' => 'Franck LUKALAKIESE DISWASANI', 'role' => 'Animateur de Pool de Matadi', 'photo' => 'assets/img/team/M.jpg', 'position' => 13],
+        ['name' => 'Scott LUWAWU NZEZA', 'role' => 'Animatrice, Sous-Pool de Kimpese', 'photo' => 'assets/img/team/N.jpg', 'position' => 14],
+        ['name' => 'Vital NSIMBA NSUMBU LUTANGU', 'role' => 'Animateur de Pool de Luozi', 'photo' => 'assets/img/team/O.jpg', 'position' => 15],
+        ['name' => 'Judith MANEKA NZUZI', 'role' => 'Animatrice du Sous-Pool de Sundi-Lutete', 'photo' => 'assets/img/team/P.jpg', 'position' => 16],
     ];
 
     /**

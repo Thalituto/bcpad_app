@@ -2,7 +2,7 @@
 
 @section('title', 'Personnel du BCPAD')
 
-@section('description', "Le personnel clé du BCPAD-ONGD : coordinateur, chargés de programmes et d'études, responsable administratif et financier, logisticienne, communication.")
+@section('description', "Le personnel du BCPAD : coordinateur, chargés de programmes et d'études, responsable administratif et financier, animateurs de pools et personnel d'appui.")
 
 @section('content')
 <main>
@@ -18,7 +18,6 @@
             <h1>Personnel du BCPAD</h1>
         </div>
     </section>
-
 
     <section class="m-section m-page">
         <div class="container">
@@ -49,42 +48,26 @@
                     </article>
                 @endforeach
             </div>
-        </div>
-    </section>
 
-    <section class="m-section m-page m-page--muted">
-        <div class="container">
-            <header class="m-head">
-                <div class="m-head__text">
-                    <span class="m-head__rule"></span>
-                    <h2>Liste du personnel clé</h2>
-                </div>
-            </header>
+            @if ($members->hasPages())
+                <nav class="m-pagination m-pagination--team" aria-label="Pagination du personnel">
+                    @if (! $members->onFirstPage())
+                        <a class="m-pagination__btn m-pagination__btn--text" href="{{ $members->previousPageUrl() }}" rel="prev">
+                            <i class="ti-arrow-left"></i> Précédent
+                        </a>
+                    @endif
 
-            <div class="m-table-wrap">
-                <table class="m-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Désignation</th>
-                            <th scope="col">Expérience professionnelle</th>
-                            <th scope="col">Diplôme</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($profiles as $profile)
-                            <tr>
-                                <td data-label="Désignation"><strong>{{ $profile->designation }}</strong></td>
-                                <td data-label="Expérience professionnelle">{{ $profile->experience ?: '—' }}</td>
-                                <td data-label="Diplôme">{{ $profile->diploma ?: '—' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="3">Aucune information enregistrée.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                    @for ($i = 1; $i <= $members->lastPage(); $i++)
+                        <a class="m-pagination__btn{{ $i === $members->currentPage() ? ' is-active' : '' }}" href="{{ $members->url($i) }}" @if ($i === $members->currentPage()) aria-current="page" @endif>{{ $i }}</a>
+                    @endfor
+
+                    @if ($members->hasMorePages())
+                        <a class="m-pagination__btn m-pagination__btn--text" href="{{ $members->nextPageUrl() }}" rel="next">
+                            Suivant <i class="ti-arrow-right"></i>
+                        </a>
+                    @endif
+                </nav>
+            @endif
         </div>
     </section>
 </main>

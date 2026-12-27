@@ -20,12 +20,12 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Http/Controllers/ContactController.php` | Traitement du formulaire de contact |
 | `app/Http/Controllers/TeamController.php` | Page Personnel (`/personnel`) depuis la table `members` (`/personnel-b` redirige en 301) |
 | `app/Http/Controllers/LegacyRedirectController.php` | Redirections 301 depuis `index.php?page=...` |
-| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `StaffProfile`, `Setting`, `Activity` |
+| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Setting`, `Activity` |
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, messages) |
 | `app/Mail/NewContactMessage.php` | Notification e-mail d'un nouveau message de contact |
 | `app/Console/Commands/ImportLegacyContent.php` | Import des comptes et articles depuis la base legacy |
 | `app/Services/VisitCounter.php` | Compteur de visites (`storage/app/compteur_visites.txt`), affiché uniquement dans le tableau de bord admin |
-| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Expérience & diplômes, Messages, Utilisateurs, Vidéos, Journal d'activité |
+| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Messages, Utilisateurs, Vidéos, Journal d'activité |
 | `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête, informations de la page Contact, destinataire du formulaire) |
 | `app/Filament/Widgets/StatsOverview.php` | Indicateurs du tableau de bord |
 | `resources/views/layouts/app.blade.php` | Layout unique du site public |
@@ -36,7 +36,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `public/assets`, `public/assetsgallery`, `public/img` | Ressources du site (mêmes URLs qu'avant) ; `assets/css/modern.css` et `assets/js/modern.js` portent le design moderne (en-tête, héros, accueil, actualités, article, galeries) |
 | `public/img/posts/` | Images des articles (upload du backoffice) |
 | `legacy/` | Ancien site PHP natif et anciens backoffs (`bcpadmin`, `adminbcall`), conservés pour référence uniquement — **ne pas exécuter en production** |
-| `tests/Feature/` | 87 tests : pages publiques, blog, redirections, contact, galeries, pages de contenu, backoffice |
+| `tests/Feature/` | 85 tests : pages publiques, blog, redirections, contact, galeries, pages de contenu, backoffice |
 
 ## URLs publiques
 
@@ -64,7 +64,6 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 | Tableau de bord (statistiques) | ✅ | ✅ |
 | Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
 | Personnel (photos, noms, fonctions, ordre, activation) | ✅ | ❌ |
-| Expérience & diplômes (tableau « Liste du personnel clé ») | ✅ | ❌ |
 | Articles : créer, modifier | ✅ | ✅ |
 | Articles : supprimer | ✅ | ❌ |
 | Messages de contact : consulter (l'ouverture marque comme lu) | ✅ | ✅ |
@@ -75,8 +74,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 | Journal d'activité | ✅ | ❌ |
 
 - **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
-- **Personnel** : ajout, modification et suppression des membres dans une liste unique (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, ordre d'affichage, activation, réordonnancement). Les 16 membres historiques sont fournis par `TeamMemberSeeder` et s'affichent tous sur `/personnel` ; tant que la table est vide, la page publique affiche la liste historique. L'ancienne URL `/personnel-b` redirige en 301 vers `/personnel`.
-- **Expérience & diplômes** : lignes du tableau « Liste du personnel clé » de la page `/personnel` (désignation, expérience professionnelle, diplôme, ordre) — ajout, modification, suppression et réordonnancement. Les 7 lignes historiques sont fournies par `StaffProfileSeeder` (repli sur la liste historique si la table est vide).
+- **Personnel** : ajout, modification et suppression des membres dans une liste unique (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, ordre d'affichage, activation, réordonnancement). Les 16 membres historiques sont fournis par `TeamMemberSeeder` et s'affichent sur `/personnel` par pages de 12 (3 lignes de 4) avec un bouton « Suivant » ; tant que la table est vide, la page publique affiche la liste historique. L'ancienne URL `/personnel-b` redirige en 301 vers `/personnel`.
 - **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, messages) ainsi que les messages reçus/lus.
@@ -95,7 +93,6 @@ php artisan migrate
 php artisan bcpad:import-legacy --fresh   # comptes + articles depuis la connexion "legacy"
 php artisan db:seed --class=SlideSeeder --force
 php artisan db:seed --class=TeamMemberSeeder --force
-php artisan db:seed --class=StaffProfileSeeder --force
 php artisan filament:assets               # publie les assets Filament (non versionnés)
 
 php artisan serve
@@ -120,7 +117,7 @@ vendor/bin/pint --format agent
 - **Galeries** : `/galerie`, `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
 - **Pages de contenu modernisées** (mêmes composants graphiques que le reste du site : bandeau avec fil d'Ariane, cartes, listes, frise chronologique, grilles de photos, appels à l'action) :
   - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
-  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (toutes les cartes équipe + tableau « Liste du personnel clé », alimentés par l'admin).
+  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (trombinoscope paginé — 3 lignes de 4 par page avec bouton « Suivant » — alimenté par l'admin).
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
 - **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
 
@@ -138,7 +135,7 @@ vendor/bin/pint --format agent
 1. Passer le compte en **PHP 8.3 ou 8.4** (cPanel → Sélectionner une version de PHP → Apply).
 2. Faire pointer le domaine sur le dossier `public/` (ou placer le contenu de `public/` à la racine web et le reste de l'application hors webroot).
 3. Renseigner `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `DB_*`, `LEGACY_DB_*` le temps de l'import, `MAIL_*` SMTP, `CONTACT_RECIPIENT_EMAIL`).
-4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan db:seed --class=StaffProfileSeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
+4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
 5. S'assurer que `public/img/posts` et `storage/` sont inscriptibles par PHP (uploads et compteur de visites).
 6. Ne pas déployer `legacy/` ni les fichiers de développement (`tests/`, `node_modules/`, etc.).
 

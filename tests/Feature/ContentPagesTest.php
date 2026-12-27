@@ -41,14 +41,27 @@ class ContentPagesTest extends TestCase
             ->assertDontSee('class="text-heading"', false);
     }
 
-    public function test_personnel_page_lists_all_staff_without_separation_and_old_page_redirects(): void
+    public function test_personnel_page_lists_staff_without_separation_three_rows_per_page_and_next_button(): void
     {
+        // Page 1 : 12 membres (3 lignes de 4), bouton « Suivant », pas de tableau « Liste du personnel clé ».
         $this->get('/personnel')
             ->assertOk()
             ->assertSee('Ir. Sylvain TUTONDELE MAHEMA')
-            ->assertSee('Judith MANEKA NZUZI')
-            ->assertSee('Directeur de l’école populaire de Kasi-PRODAK');
+            ->assertSee('Directeur de l’école populaire de Kasi-PRODAK')
+            ->assertDontSee('Judith MANEKA NZUZI')
+            ->assertSee('Suivant')
+            ->assertDontSee('Liste du personnel clé')
+            ->assertDontSee('Expérience professionnelle');
 
+        // Page 2 : les 4 membres restants.
+        $this->get('/personnel?page=2')
+            ->assertOk()
+            ->assertSee('Judith MANEKA NZUZI')
+            ->assertSee('Franck LUKALAKIESE DISWASANI')
+            ->assertSee('Précédent')
+            ->assertDontSee('Ir. Sylvain TUTONDELE MAHEMA');
+
+        // L'ancienne page séparée redirige vers la liste unique.
         $response = $this->get('/personnel-b');
         $response->assertStatus(301);
         $this->assertStringEndsWith('/personnel', (string) $response->headers->get('Location'));
@@ -70,18 +83,5 @@ class ContentPagesTest extends TestCase
         foreach (['Rosalie MINA LUNZAYILADIO', 'Norbert LUNSEVILA MAYENIKINI', 'Flodin BITALA NTONTOLO'] as $name) {
             $response->assertSee($name);
         }
-    }
-
-    public function test_personnel_page_displays_the_key_staff_experience_and_diploma_table(): void
-    {
-        $this->get('/personnel')
-            ->assertOk()
-            ->assertSee('Liste du personnel clé')
-            ->assertSee('Expérience professionnelle')
-            ->assertSee('Diplôme')
-            ->assertSee('Ir Vigny MUZANDI LUVINGILA')
-            ->assertSee('27 ans')
-            ->assertSee('Architecte')
-            ->assertSee('Rose MINA');
     }
 }

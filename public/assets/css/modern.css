@@ -1642,6 +1642,11 @@ button:focus-visible,
     background: var(--m-orange-soft);
 }
 
+.m-pagination__btn--text {
+    gap: 8px;
+    padding: 0 18px;
+}
+
 .m-pagination__btn.is-active {
     background: var(--m-orange);
     border-color: var(--m-orange);

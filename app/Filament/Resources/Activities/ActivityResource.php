@@ -121,9 +121,6 @@ class ActivityResource extends Resource
             'member.created' => 'Membre ajouté',
             'member.updated' => 'Membre modifié',
             'member.deleted' => 'Membre supprimé',
-            'staff-profile.created' => 'Personnel clé ajouté',
-            'staff-profile.updated' => 'Personnel clé modifié',
-            'staff-profile.deleted' => 'Personnel clé supprimé',
         ];
     }
 
