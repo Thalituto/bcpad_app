@@ -16,7 +16,6 @@
                 <span aria-current="page">Personnel</span>
             </nav>
             <h1>Personnel du BCPAD</h1>
-            <p>Le personnel clé du BCPAD-ONGD : compétent, expérimenté et engagé au service des communautés.</p>
         </div>
     </section>
 
@@ -39,7 +38,7 @@
                 <div>
                     <span class="m-rule"></span>
                     <h2>Personnel clé du BCPAD</h2>
-                    <p>Le BCPAD-ONGD dispose d’un personnel compétent et expérimenté. Liste du personnel clé dont les CV sont en annexe.</p>
+                    <p>Le BCPAD-ONGD dispose d’un personnel compétent et expérimenté</p>
                 </div>
                 <a href="{{ route('pages.contact') }}" class="m-btn m-btn--primary">Nous contacter</a>
             </div>

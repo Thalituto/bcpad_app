@@ -16,7 +16,6 @@
                 <span aria-current="page">Axes stratégiques</span>
             </nav>
             <h1>Axes stratégiques du BCPAD</h1>
-            <p>Quatre axes stratégiques et leurs objectifs pour guider l’action du BCPAD sur le terrain.</p>
         </div>
     </section>
 

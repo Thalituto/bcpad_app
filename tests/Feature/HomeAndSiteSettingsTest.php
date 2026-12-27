@@ -38,8 +38,8 @@ class HomeAndSiteSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('La mission du BCPAD')
             ->assertSee('Toutes les actualités')
-            ->assertSee('Le BCPAD en vidéo')
-            ->assertSee('Quelques réalisations en images')
+            ->assertSee('Retrouvez toutes les vidéos sur notre chaîne YouTube')
+            ->assertSee('Quelques réalisations du BCPAD en images')
             ->assertDontSee('Industries_hero.jpg')
             ->assertDontSee('jssor_1');
     }

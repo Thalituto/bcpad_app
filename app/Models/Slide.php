@@ -23,25 +23,25 @@ class Slide extends Model
     public const DEFAULTS = [
         [
             'title' => 'Pont de Luozi',
-            'subtitle' => 'Un ouvrage qui désenclave la cité de Luozi et ses environs.',
+            'subtitle' => null,
             'image' => 'assets/img/slide/luozi.jpg',
             'position' => 1,
         ],
         [
             'title' => 'BCPAD-CEC',
-            'subtitle' => "Bureau de Coordination des Projets et d'Appui aux Actions de Développement.",
+            'subtitle' => null,
             'image' => 'assets/img/slide/BBCPAD.jpg',
             'position' => 2,
         ],
         [
             'title' => 'Ponts Lubuzi II et Ndundji',
-            'subtitle' => 'Des infrastructures de base au service des communautés.',
+            'subtitle' => null,
             'image' => 'assets/img/slide/ponts.jpg',
             'position' => 3,
         ],
         [
             'title' => 'Écoles',
-            'subtitle' => 'Construites par le BCPAD pour l’éducation des enfants.',
+            'subtitle' => 'Construit par le BCPAD',
             'image' => 'assets/img/slide/Ecoles.jpg',
             'position' => 4,
         ],

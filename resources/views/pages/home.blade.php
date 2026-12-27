@@ -16,7 +16,6 @@
                         <div class="m-hero__bg" style="background-image: url('{{ $slide->imageUrl() }}')"></div>
                         <div class="m-hero__shade"></div>
                         <div class="container m-hero__content">
-                            <span class="m-hero__eyebrow">BCPAD · 23e CEC</span>
                             <h2 class="m-hero__title">{{ $slide->title }}</h2>
                             @if (filled($slide->subtitle))
                                 <p class="m-hero__subtitle">{{ $slide->subtitle }}</p>
@@ -57,7 +56,7 @@
                         <img src="/assets/img/icon/services_icon_1.png" alt="">
                     </div>
                     <h3>BCPAD-Opérateur</h3>
-                    <p>Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration, suivi et évaluation).</p>
+                    <p>Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration-suivi-évaluation).</p>
                     <a href="{{ route('pages.Operateur') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
                 </article>
                 <article class="m-service-card">
@@ -65,7 +64,7 @@
                         <img src="/assets/img/icon/services_icon_2.png" alt="">
                     </div>
                     <h3>BCPAD-Maître d’œuvre</h3>
-                    <p>Le BCPAD est Maître d’œuvre dans les filières de l’eau et l’assainissement, des infrastructures de base et du bâtiment.</p>
+                    <p>Le BCPAD est Maître d’œuvre dans les filières suivantes :</p>
                     <a href="{{ route('pages.maitreoeuvre') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
                 </article>
                 <article class="m-service-card">
@@ -73,7 +72,7 @@
                         <img src="/assets/img/icon/services_icon_3.png" alt="">
                     </div>
                     <h3>BCPAD-Maître d’ouvrage délégué</h3>
-                    <p>Le BCPAD est Maître d’ouvrage délégué, comme Agence Locale d’Exécution (ALE) dans plusieurs filières.</p>
+                    <p>Le BCPAD est Maître d’ouvrage délégué, comme Agence Locale d’Exécution (ALE) dans les filières suivantes :</p>
                     <a href="{{ route('pages.maitreouvrage') }}" class="m-link m-link--arrow">En savoir plus <i class="ti-arrow-right"></i></a>
                 </article>
             </div>
@@ -87,7 +86,6 @@
                 <div class="m-head__text">
                     <span class="m-head__rule"></span>
                     <h2 id="home-news-title">Actualités</h2>
-                    <p>Les dernières activités et réalisations du BCPAD sur le terrain.</p>
                 </div>
                 <a href="{{ route('actualites.index') }}" class="m-link m-link--arrow m-head__link">Toutes les actualités <i class="ti-arrow-right"></i></a>
             </header>
@@ -134,8 +132,7 @@
             <header class="m-head">
                 <div class="m-head__text">
                     <span class="m-head__rule"></span>
-                    <h2 id="home-gallery-title">Quelques réalisations en images</h2>
-                    <p>Écoles, ponts, forages et centres de santé : le BCPAD au service des communautés.</p>
+                    <h2 id="home-gallery-title">Quelques réalisations du BCPAD en images</h2>
                 </div>
                 <a href="{{ route('pages.gallerybcpad') }}" class="m-link m-link--arrow m-head__link">Voir la galerie <i class="ti-arrow-right"></i></a>
             </header>
@@ -169,8 +166,7 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="m-video__aside">
-                        <h2 id="home-video-title">Le BCPAD en vidéo</h2>
-                        <p>Retrouvez toutes nos vidéos sur notre chaîne YouTube.</p>
+                        <h2 id="home-video-title">Retrouvez toutes les vidéos sur notre chaîne YouTube</h2>
                         <ul class="m-video__list">
                             <li><a href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Résumé des activités 2023-2025 – BCPAD / 23e CEC</span></a></li>
                             <li><a href="https://www.youtube.com/watch?v=lNCCLmx9mkA" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Activités du BCPAD 2021-2023</span></a></li>
@@ -202,12 +198,6 @@
                         <p>
                             En ce qui concerne la branche du BCPAD-ONGD, son rayon d’action s’étend aussi dans les autres provinces et en dehors de la République Démocratique du Congo.
                         </p>
-                        <ul class="m-mission__values">
-                            <li>Éthique chrétienne</li>
-                            <li>Travail et prière</li>
-                            <li>Dignité humaine</li>
-                        </ul>
-                        <a href="{{ route('pages.mission') }}" class="m-link m-link--arrow">Découvrir notre mission et notre vision <i class="ti-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -221,12 +211,12 @@
                 <div class="m-counter">
                     <i class="fa fa-briefcase"></i>
                     <h3 class="timer count-title count-number" data-to="28" data-speed="1500">28</h3>
-                    <p class="count-text">Années d’expérience</p>
+                    <p class="count-text">Années d'expériences</p>
                 </div>
                 <div class="m-counter">
                     <i class="fa fa-file-alt"></i>
                     <h3 class="timer count-title count-number" data-to="3" data-speed="1500">3</h3>
-                    <p class="count-text">Rapports publiés</p>
+                    <p class="count-text">Rapport</p>
                 </div>
                 <a href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0" class="m-counter m-counter--link" target="_blank" rel="noopener">
                     <i class="fa fa-building"></i>

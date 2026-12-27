@@ -13,8 +13,7 @@
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">Galerie</span>
             </nav>
-            <h1>Réalisations en images</h1>
-            <p>Ponts, écoles, centres de santé, forages… découvrez les réalisations du BCPAD au service des communautés.</p>
+            <h1>Quelques réalisations du BCPAD en images</h1>
         </div>
     </section>
 

@@ -1,8 +1,8 @@
 @extends('layouts.app', ['page' => 'personelbcpadb'])
 
-@section('title', 'Personnel du BCPAD — pools et services')
+@section('title', 'Personnel du BCPAD')
 
-@section('description', "Animateurs de pools, logisticiens, magasinier et personnel d'appui du BCPAD.")
+@section('description', "Personnel du BCPAD : animateurs de pools, logisticiens, magasinier et personnel d'appui.")
 
 @section('content')
 <main>
@@ -13,10 +13,9 @@
                 <span aria-hidden="true">/</span>
                 <span>Qui sommes-nous ?</span>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page">Personnel — pools et services</span>
+                <span aria-current="page">Personnel</span>
             </nav>
             <h1>Personnel du BCPAD</h1>
-            <p>Animateurs de pools, logisticiens, magasinier et personnel d’appui du BCPAD.</p>
         </div>
     </section>
 
@@ -35,15 +34,6 @@
 
     <section class="m-section m-page">
         <div class="container">
-            <div class="m-team-intro">
-                <div>
-                    <span class="m-rule"></span>
-                    <h2>Pools et services</h2>
-                    <p>Les animateurs de pools et le personnel d’appui accompagnent le BCPAD sur le terrain et dans ses services.</p>
-                </div>
-                <a href="{{ route('pages.contact') }}" class="m-btn m-btn--primary">Nous contacter</a>
-            </div>
-
             <div class="m-team-grid">
                 @foreach ($team as $member)
                     <article class="m-team-card">
@@ -61,14 +51,6 @@
                         @endif
                     </article>
                 @endforeach
-            </div>
-
-            <div class="m-cta">
-                <div>
-                    <h2>Contacter l’équipe du BCPAD</h2>
-                    <p>Une question, un partenariat ou une demande d’information ?</p>
-                </div>
-                <a href="{{ route('pages.contact') }}" class="m-btn m-btn--ghost">Nous écrire</a>
             </div>
         </div>
     </section>

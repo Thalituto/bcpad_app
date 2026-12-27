@@ -16,7 +16,6 @@
                 <span aria-current="page">Organes délibérants</span>
             </nav>
             <h1>Organes délibérants du BCPAD</h1>
-            <p>Deux branches, deux organisations délibérantes.</p>
         </div>
     </section>
 
@@ -24,7 +23,6 @@
         <div class="container">
             <div class="m-narrow">
                 <span class="m-rule"></span>
-                <h2>Deux branches, des organes distincts</h2>
                 <p class="m-lead">
                     Les deux branches du BCPAD, à savoir le <strong>BCPAD-CEC</strong> et le <strong>BCPAD-ONGD</strong>, ont des organes délibérants différents :
                 </p>
@@ -54,11 +52,10 @@
 
             <div class="m-doc-callout" style="margin-top: 40px; margin-bottom: 0;">
                 <div>
-                    <h2>Organes délibérants : attributions et membres</h2>
-                    <p>Télécharger le document pour plus d’informations sur les attributions et les membres.</p>
+                    <h2>Plus d’infos</h2>
                 </div>
                 <a class="m-btn m-btn--primary" href="/assets/pdf/ORGANES%20DELIBERANTS%20DU%20BCPAD,%20attributions%20et%20membres.pdf#toolbar=0" target="_blank" rel="noopener">
-                    <i class="fa fa-file-pdf"></i> Lire le document (PDF)
+                    <i class="fa fa-file-pdf"></i> Cliquez ici
                 </a>
             </div>
         </div>

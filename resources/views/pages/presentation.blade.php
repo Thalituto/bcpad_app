@@ -16,7 +16,6 @@
                 <span aria-current="page">Présentation</span>
             </nav>
             <h1>Présentation du BCPAD</h1>
-            <p>Un bureau technique de la CEC et une ONG de développement au service des communautés.</p>
         </div>
     </section>
 
@@ -28,12 +27,9 @@
                 </figure>
                 <div>
                     <span class="m-rule"></span>
-                    <h2>Le Bureau de Coordination et d’Appui aux Actions de Développement</h2>
+                    <h2>Présentation du BCPAD</h2>
                     <p class="m-lead">
-                        Le Bureau de Coordination et d’Appui aux Actions de Développement (BCPAD) est une œuvre de la Communauté Évangélique du Congo (23<sup>e</sup> CEC).
-                    </p>
-                    <p>
-                        Il intervient pour l’amélioration des conditions de vie des communautés à travers l’ingénierie de projets, la maîtrise d’œuvre et la maîtrise d’ouvrage déléguée.
+                        Le Bureau de Coordination et d’Appui aux Actions de Développement (BCPAD) est :
                     </p>
                 </div>
             </div>
@@ -52,8 +48,7 @@
             </div>
 
             <div class="m-panel">
-                <h2>La structure organisationnelle du BCPAD</h2>
-                <p>La structure organisationnelle du BCPAD se présente de la manière suivante :</p>
+                <h2>La structure organisationnelle du BCPAD se présente de la manière suivante :</h2>
                 <div class="m-panel__media">
                     <img src="/assets/img/presentation/orni.png" alt="Organigramme du BCPAD" loading="lazy">
                 </div>
@@ -61,7 +56,7 @@
 
             <div class="m-panel">
                 <h2>Rayon d’action du BCPAD</h2>
-                <p>Le rayon d’action du BCPAD sur la carte :</p>
+                <p>Rayon d’action du BCPAD, voir dans la carte ci-dessous.</p>
                 <div class="m-panel__media">
                     <img src="/assets/img/presentation/rayonda.png" alt="Carte du rayon d'action du BCPAD" loading="lazy">
                 </div>
@@ -75,12 +70,12 @@
                 <div class="m-counter">
                     <i class="fa fa-briefcase"></i>
                     <h3 class="timer count-title count-number" data-to="28" data-speed="1500">28</h3>
-                    <p class="count-text">Années d’expérience</p>
+                    <p class="count-text">Années d'expériences</p>
                 </div>
                 <div class="m-counter">
                     <i class="fa fa-file-alt"></i>
                     <h3 class="timer count-title count-number" data-to="5" data-speed="1500">5</h3>
-                    <p class="count-text">Rapports publiés</p>
+                    <p class="count-text">Rapport</p>
                 </div>
                 <a href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0" class="m-counter m-counter--link" target="_blank" rel="noopener">
                     <i class="fa fa-building"></i>

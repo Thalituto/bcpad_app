@@ -14,19 +14,11 @@
                 <span aria-current="page">Tribune d'expression populaire</span>
             </nav>
             <h1>Tribune d'expression populaire</h1>
-            <p>Les TEP organisées par le BCPAD à travers les pools et les communautés, en images.</p>
         </div>
     </section>
 
     <section class="m-section m-gallery-page">
         <div class="container">
-            <header class="m-head">
-                <div class="m-head__text">
-                    <span class="m-head__rule"></span>
-                    <h2>Les TEP en images</h2>
-                    <p>Retrouvez les photos des tribunes d'expression populaire organisées par le BCPAD, par localité.</p>
-                </div>
-            </header>
     @php
     $gallery = [
         [

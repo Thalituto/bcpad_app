@@ -16,7 +16,6 @@
                 <span aria-current="page">Maître d'œuvre</span>
             </nav>
             <h1>BCPAD-Maître d’œuvre</h1>
-            <p>Eau et assainissement, infrastructures de base : des réalisations concrètes au service des communautés.</p>
         </div>
     </section>
 
@@ -24,7 +23,6 @@
         <div class="container">
             <div class="m-narrow">
                 <span class="m-rule"></span>
-                <h2>Le BCPAD, maître d’œuvre</h2>
                 <p class="m-lead">Le BCPAD est Maître d’œuvre dans les filières suivantes :</p>
             </div>
 
@@ -70,8 +68,7 @@
             <header class="m-head">
                 <div class="m-head__text">
                     <span class="m-head__rule"></span>
-                    <h2>Quelques réalisations du BCPAD</h2>
-                    <p>Forages, citernes, latrines, pistes rurales, ponts et bâtiments réalisés par le BCPAD.</p>
+                    <h2>Réalisations</h2>
                 </div>
             </header>
 

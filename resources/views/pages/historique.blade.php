@@ -16,7 +16,6 @@
                 <span aria-current="page">Historique</span>
             </nav>
             <h1>Historique du BCPAD</h1>
-            <p>De la Coordination des projets de la 23<sup>e</sup> CEC au Bureau de Coordination des Projets et d’Appui aux Actions de Développement.</p>
         </div>
     </section>
 
@@ -25,7 +24,7 @@
             <div class="m-split m-split--top m-split--media-wide">
                 <div>
                     <span class="m-rule"></span>
-                    <h2>L’histoire du BCPAD</h2>
+                    <h2>Historique du BCPAD</h2>
                     <p>
                         Le BCPAD est l’œuvre de la Communauté Évangélique du Congo, la 23<sup>e</sup> communauté de l’Église du Christ (ECC/23<sup>e</sup> CEC), dans le cadre de sa vision holistique de l’Évangélisation qui vise aussi une société émergente, libérée et capable de se prendre en charge, jouissant de son bien-être et de la dignité humaine. L’ECC/23<sup>e</sup> CEC est donc le partenaire institutionnel du BCPAD.
                     </p>

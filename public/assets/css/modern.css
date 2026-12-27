@@ -3000,6 +3000,20 @@ button:focus-visible,
     margin: 0;
 }
 
+.m-values-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.m-values-list h2 {
+    margin-bottom: 4px;
+}
+
+.m-values-list .m-rule {
+    margin-bottom: 0;
+}
+
 /* Bandeau d'appel à l'action */
 
 .m-cta {

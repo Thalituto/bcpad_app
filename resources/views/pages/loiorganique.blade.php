@@ -14,7 +14,6 @@
                 <span aria-current="page">Vulgarisation loi organique</span>
             </nav>
             <h1>Vulgarisation loi organique</h1>
-            <p>Campagne de sensibilisation et de vulgarisation de la loi organique auprès des communautés.</p>
         </div>
     </section>
 
@@ -22,8 +21,7 @@
         <div class="container">
             <div class="m-doc-callout">
                 <div>
-                    <h2>Article sur la campagne de vulgarisation</h2>
-                    <p>Télécharger l'article consacré à la campagne de vulgarisation de la loi organique.</p>
+                    <h2>Article sur la campagne de vulgarisation de la loi organique</h2>
                 </div>
                 <a class="m-btn m-btn--primary" href="/assets/pdf/Article%20sur%20la%20campagne%20de%20vulgarisation%20de%20la%20loi%20organique.pdf" target="_blank" rel="noopener">
                     <i class="fa fa-file-pdf"></i> Lire l'article (PDF)

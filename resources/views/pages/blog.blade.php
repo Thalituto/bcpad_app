@@ -14,7 +14,6 @@
                 <span aria-current="page">Actualités</span>
             </nav>
             <h1>Actualités</h1>
-            <p>Activités, réalisations et temps forts du BCPAD sur le terrain.</p>
         </div>
     </section>
 
@@ -23,7 +22,6 @@
             @if ($posts->isEmpty())
                 <div class="m-empty-state">
                     <h2>Aucune actualité pour le moment</h2>
-                    <p>Les prochains articles publiés apparaîtront ici.</p>
                     <a href="{{ route('home') }}" class="m-btn m-btn--primary">Retour à l'accueil</a>
                 </div>
             @else

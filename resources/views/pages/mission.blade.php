@@ -16,7 +16,6 @@
                 <span aria-current="page">Mission et vision</span>
             </nav>
             <h1>Mission et vision</h1>
-            <p>Le développement de tout homme et de tout l’homme, au service des communautés de base.</p>
         </div>
     </section>
 
@@ -49,14 +48,6 @@
                 <figure class="m-figure m-figure--offset">
                     <img src="/assets/img/mission/mission.jpg" alt="La mission du BCPAD" loading="lazy">
                 </figure>
-            </div>
-
-            <div class="m-cta">
-                <div>
-                    <h2>Découvrir les valeurs qui guident le BCPAD</h2>
-                    <p>Éthique chrétienne, travail et prière, respect de la dignité humaine.</p>
-                </div>
-                <a href="{{ route('pages.valeurs') }}" class="m-btn m-btn--ghost">Nos valeurs</a>
             </div>
         </div>
     </section>
