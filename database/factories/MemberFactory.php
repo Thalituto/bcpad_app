@@ -21,20 +21,9 @@ class MemberFactory extends Factory
             'name' => fake()->name(),
             'role' => fake()->jobTitle(),
             'photo' => 'assets/img/team/A.jpg',
-            'group' => Member::GROUP_KEY,
             'position' => 0,
             'is_active' => true,
         ];
-    }
-
-    /**
-     * Indicate that the member belongs to the pools and services group.
-     */
-    public function pools(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'group' => Member::GROUP_POOLS,
-        ]);
     }
 
     /**

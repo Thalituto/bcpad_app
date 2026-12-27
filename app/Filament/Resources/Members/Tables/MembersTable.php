@@ -10,7 +10,6 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class MembersTable
@@ -35,11 +34,6 @@ class MembersTable
                     ->label('Fonction')
                     ->searchable()
                     ->wrap(),
-                TextColumn::make('group')
-                    ->label('Section')
-                    ->badge()
-                    ->formatStateUsing(static fn (string $state): string => $state === Member::GROUP_POOLS ? 'Pools et services' : 'Personnel clé')
-                    ->color(static fn (string $state): string => $state === Member::GROUP_KEY ? 'primary' : 'gray'),
                 IconColumn::make('is_active')
                     ->label('Affiché')
                     ->boolean(),
@@ -47,15 +41,8 @@ class MembersTable
                     ->label('Ordre')
                     ->sortable(),
             ])
-            ->defaultSort('group')
-            ->filters([
-                SelectFilter::make('group')
-                    ->label('Section')
-                    ->options([
-                        Member::GROUP_KEY => 'Personnel clé',
-                        Member::GROUP_POOLS => 'Pools et services',
-                    ]),
-            ])
+            ->defaultSort('position')
+            ->reorderable('position')
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),

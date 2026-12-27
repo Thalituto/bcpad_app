@@ -26,7 +26,6 @@ class ContentPagesTest extends TestCase
             'axes strategiques' => ['/axes-strategiques', 'OS 4'],
             'organes deliberants' => ['/organes-deliberants', 'Conseil d’administration'],
             'personnel' => ['/personnel', 'Ir. Sylvain TUTONDELE MAHEMA'],
-            'personnel b' => ['/personnel-b', 'Judith MANEKA NZUZI'],
         ];
     }
 
@@ -40,6 +39,19 @@ class ContentPagesTest extends TestCase
             ->assertSee($expectedText)
             ->assertDontSee('style="font-size:26px"', false)
             ->assertDontSee('class="text-heading"', false);
+    }
+
+    public function test_personnel_page_lists_all_staff_without_separation_and_old_page_redirects(): void
+    {
+        $this->get('/personnel')
+            ->assertOk()
+            ->assertSee('Ir. Sylvain TUTONDELE MAHEMA')
+            ->assertSee('Judith MANEKA NZUZI')
+            ->assertSee('Directeur de l’école populaire de Kasi-PRODAK');
+
+        $response = $this->get('/personnel-b');
+        $response->assertStatus(301);
+        $this->assertStringEndsWith('/personnel', (string) $response->headers->get('Location'));
     }
 
     public function test_maitre_oeuvre_page_displays_the_modern_project_gallery(): void

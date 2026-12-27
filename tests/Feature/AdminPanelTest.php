@@ -357,7 +357,6 @@ class AdminPanelTest extends TestCase
                 'photo' => UploadedFile::fake()->image('membre.jpg', 600, 800),
                 'name' => 'Nouveau Membre',
                 'role' => 'Chargé de mission',
-                'group' => Member::GROUP_KEY,
                 'position' => 9,
                 'is_active' => true,
             ])
@@ -368,7 +367,6 @@ class AdminPanelTest extends TestCase
 
         $this->assertSame('Nouveau Membre', $member->name);
         $this->assertSame('Chargé de mission', $member->role);
-        $this->assertSame(Member::GROUP_KEY, $member->group);
         $this->assertStringStartsWith('assets/img/team/', $member->photo);
         Storage::disk('uploads')->assertExists($member->photo);
         $this->assertDatabaseHas('activities', ['action' => 'member.created']);
@@ -388,7 +386,6 @@ class AdminPanelTest extends TestCase
             ->fillForm([
                 'name' => 'Nom Mis À Jour',
                 'role' => 'Nouvelle fonction',
-                'group' => Member::GROUP_KEY,
                 'position' => 2,
                 'is_active' => true,
             ])
@@ -410,22 +407,17 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('activities', ['action' => 'member.deleted']);
     }
 
-    public function test_personnel_pages_list_members_by_group_and_hide_inactive_ones(): void
+    public function test_personnel_page_lists_active_members_and_hides_inactive_ones(): void
     {
-        Member::factory()->create(['name' => 'Membre Clé Actif', 'group' => Member::GROUP_KEY, 'position' => 1]);
-        Member::factory()->inactive()->create(['name' => 'Membre Clé Masqué', 'group' => Member::GROUP_KEY]);
-        Member::factory()->pools()->create(['name' => 'Animateur De Pool', 'group' => Member::GROUP_POOLS]);
+        Member::factory()->create(['name' => 'Membre Actif', 'position' => 1]);
+        Member::factory()->inactive()->create(['name' => 'Membre Masqué']);
 
         $this->get('/personnel')
             ->assertOk()
-            ->assertSee('Membre Clé Actif')
-            ->assertDontSee('Membre Clé Masqué')
-            ->assertDontSee('Animateur De Pool');
+            ->assertSee('Membre Actif')
+            ->assertDontSee('Membre Masqué');
 
-        $this->get('/personnel-b')
-            ->assertOk()
-            ->assertSee('Animateur De Pool')
-            ->assertDontSee('Membre Clé Actif');
+        $this->get('/personnel-b')->assertRedirect('/personnel');
     }
 
     public function test_admin_can_create_update_and_delete_a_key_staff_profile(): void

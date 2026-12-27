@@ -18,7 +18,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Http/Controllers/HomeController.php` | Accueil (2 derniers articles publiés) |
 | `app/Http/Controllers/PostController.php` | Actualités paginées (`/actualites`) et détail (`/actualites/{id}`) |
 | `app/Http/Controllers/ContactController.php` | Traitement du formulaire de contact |
-| `app/Http/Controllers/TeamController.php` | Pages Personnel (`/personnel`, `/personnel-b`) depuis la table `members` |
+| `app/Http/Controllers/TeamController.php` | Page Personnel (`/personnel`) depuis la table `members` (`/personnel-b` redirige en 301) |
 | `app/Http/Controllers/LegacyRedirectController.php` | Redirections 301 depuis `index.php?page=...` |
 | `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `StaffProfile`, `Setting`, `Activity` |
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, messages) |
@@ -47,7 +47,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | Article | `/actualites/{id}` (IDs historiques conservés) |
 | Présentation, Historique, Mission, Valeurs | `/presentation`, `/historique`, `/mission`, `/valeurs` |
 | Axes stratégiques, Organes délibérants | `/axes-strategiques`, `/organes-deliberants` |
-| Personnel, Personnel (b) | `/personnel`, `/personnel-b` |
+| Personnel | `/personnel` (`/personnel-b` redirige en 301) |
 | Partenaires, Réalisations, Services, Activités | `/partenaires`, `/realisations`, `/services`, `/activites` |
 | Opérateur, Maître d'œuvre, Maître d'ouvrage délégué | `/operateur`, `/maitre-oeuvre`, `/maitre-ouvrage-delegue` |
 | TEP, Loi organique | `/tep`, `/loi-organique` |
@@ -63,7 +63,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 |---|---|---|
 | Tableau de bord (statistiques) | ✅ | ✅ |
 | Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
-| Personnel (photos, noms, fonctions, section, ordre, activation) | ✅ | ❌ |
+| Personnel (photos, noms, fonctions, ordre, activation) | ✅ | ❌ |
 | Expérience & diplômes (tableau « Liste du personnel clé ») | ✅ | ❌ |
 | Articles : créer, modifier | ✅ | ✅ |
 | Articles : supprimer | ✅ | ❌ |
@@ -75,7 +75,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 | Journal d'activité | ✅ | ❌ |
 
 - **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
-- **Personnel** : ajout, modification et suppression des membres (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, section « Personnel clé » = `/personnel` ou « Pools et services » = `/personnel-b`, ordre d'affichage, activation). Les 16 membres historiques sont fournis par `TeamMemberSeeder` ; tant que la table est vide pour une section, la page publique affiche la liste historique.
+- **Personnel** : ajout, modification et suppression des membres dans une liste unique (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, ordre d'affichage, activation, réordonnancement). Les 16 membres historiques sont fournis par `TeamMemberSeeder` et s'affichent tous sur `/personnel` ; tant que la table est vide, la page publique affiche la liste historique. L'ancienne URL `/personnel-b` redirige en 301 vers `/personnel`.
 - **Expérience & diplômes** : lignes du tableau « Liste du personnel clé » de la page `/personnel` (désignation, expérience professionnelle, diplôme, ordre) — ajout, modification, suppression et réordonnancement. Les 7 lignes historiques sont fournies par `StaffProfileSeeder` (repli sur la liste historique si la table est vide).
 - **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
@@ -120,7 +120,7 @@ vendor/bin/pint --format agent
 - **Galeries** : `/galerie`, `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
 - **Pages de contenu modernisées** (mêmes composants graphiques que le reste du site : bandeau avec fil d'Ariane, cartes, listes, frise chronologique, grilles de photos, appels à l'action) :
   - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
-  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (cartes équipe + tableau « Liste du personnel clé » alimentés par l'admin) et Personnel — pools et services.
+  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (toutes les cartes équipe + tableau « Liste du personnel clé », alimentés par l'admin).
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
 - **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
 

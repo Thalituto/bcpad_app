@@ -48,8 +48,8 @@ Route::middleware('throttle:public-site')->group(function () use ($staticPages):
     Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
     Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
 
-    Route::get('/personnel', [TeamController::class, 'key'])->name('pages.personelbcpad');
-    Route::get('/personnel-b', [TeamController::class, 'pools'])->name('pages.personelbcpadb');
+    Route::get('/personnel', [TeamController::class, 'index'])->name('pages.personelbcpad');
+    Route::redirect('/personnel-b', '/personnel', 301)->name('pages.personelbcpadb');
 
     foreach ($staticPages as $key => $uri) {
         Route::view('/'.$uri, 'pages.'.$key, ['page' => $key])->name('pages.'.$key);

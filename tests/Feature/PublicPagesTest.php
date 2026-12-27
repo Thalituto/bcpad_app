@@ -108,7 +108,6 @@ class PublicPagesTest extends TestCase
             'axes strategiques' => ['/axes-strategiques'],
             'organes deliberants' => ['/organes-deliberants'],
             'personnel' => ['/personnel'],
-            'personnel b' => ['/personnel-b'],
             'partenaires' => ['/partenaires'],
             'operateur' => ['/operateur'],
             'maitre oeuvre' => ['/maitre-oeuvre'],
@@ -148,6 +147,7 @@ class PublicPagesTest extends TestCase
             'maitre ouvrage' => ['/index.php?page=maitreouvrage', '/maitre-ouvrage-delegue'],
             'galerie' => ['/index.php?page=gallerybcpad', '/galerie'],
             'contact' => ['/index.php?page=contact', '/contact'],
+            'personnel b (ancienne page)' => ['/index.php?page=personelbcpadb', '/personnel'],
             'sans page' => ['/index.php', '/'],
         ];
     }

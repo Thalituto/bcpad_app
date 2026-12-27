@@ -25,7 +25,7 @@
             <div class="m-team-intro">
                 <div>
                     <span class="m-rule"></span>
-                    <h2>Personnel clé du BCPAD</h2>
+                    <h2>Personnel du BCPAD</h2>
                     <p>Le BCPAD-ONGD dispose d’un personnel compétent et expérimenté</p>
                 </div>
                 <a href="{{ route('pages.contact') }}" class="m-btn m-btn--primary">Nous contacter</a>

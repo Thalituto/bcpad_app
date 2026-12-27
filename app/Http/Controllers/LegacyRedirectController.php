@@ -27,7 +27,7 @@ class LegacyRedirectController extends Controller
         'axeorientation' => '/axes-strategiques',
         'organesdeliberants' => '/organes-deliberants',
         'personelbcpad' => '/personnel',
-        'personelbcpadb' => '/personnel-b',
+        'personelbcpadb' => '/personnel',
         'partenaires' => '/partenaires',
         'tep' => '/tep',
         'loiorganique' => '/loi-organique',

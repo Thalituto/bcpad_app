@@ -2,9 +2,7 @@
 
 namespace App\Filament\Resources\Members\Schemas;
 
-use App\Models\Member;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -37,14 +35,6 @@ class MemberForm
                             ->label('Fonction')
                             ->required()
                             ->maxLength(255),
-                        Select::make('group')
-                            ->label('Section')
-                            ->options([
-                                Member::GROUP_KEY => 'Personnel clé',
-                                Member::GROUP_POOLS => 'Pools et services',
-                            ])
-                            ->required()
-                            ->default(Member::GROUP_KEY),
                         TextInput::make('position')
                             ->label('Ordre d’affichage')
                             ->numeric()

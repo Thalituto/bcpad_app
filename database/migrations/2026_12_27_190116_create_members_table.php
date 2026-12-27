@@ -16,12 +16,11 @@ return new class extends Migration
             $table->string('name')->nullable();
             $table->string('role');
             $table->string('photo');
-            $table->string('group', 20)->default('key');
             $table->unsignedInteger('position')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['group', 'is_active', 'position']);
+            $table->index(['is_active', 'position']);
         });
     }
 
