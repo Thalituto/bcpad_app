@@ -1,78 +1,58 @@
 @extends('layouts.app', ['page' => 'valeurs'])
 
-@section('title', 'BCPAD')
+@section('title', 'Nos valeurs - BCPAD')
 
-@push('styles')
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@endpush
+@section('description', "Les valeurs du BCPAD : l'éthique chrétienne, le travail et la prière, le respect de la dignité humaine.")
 
 @section('content')
-<!-- Preloader Start -->
-    <!-- <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="/assets/img/logo/logo.png" alt="">
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span>Qui sommes-nous ?</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Valeurs</span>
+            </nav>
+            <h1>Les valeurs du BCPAD</h1>
+            <p>Trois valeurs fondamentales orientent la conduite et l’action du BCPAD.</p>
+        </div>
+    </section>
+
+    <section class="m-section m-page">
+        <div class="container">
+            <div class="m-split">
+                <figure class="m-figure m-figure--offset">
+                    <img src="/assets/img/mission/histo.jpg" alt="Les valeurs du BCPAD" loading="lazy">
+                </figure>
+                <div>
+                    <span class="m-rule"></span>
+                    <h2>Ce qui nous guide</h2>
+                    <p class="m-lead">
+                        L’éthique chrétienne, le travail et la prière ainsi que le respect de la dignité humaine fondent la manière dont le BCPAD conduit ses projets et accompagne les communautés.
+                    </p>
                 </div>
             </div>
-        </div>
-    </div> -->
-    <!-- Preloader Start -->
 
-   
-
-    <main>
-
-        <!-- slider Area Start-->
-        <div class="slider-area ">
-            <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>LES VALEURS DU BCPAD</h2>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="m-cards m-cards--3" style="margin-top: 48px;">
+                <article class="m-card">
+                    <span class="m-card__num">01</span>
+                    <h3>L’Éthique chrétienne</h3>
+                    <p>La Parole de Dieu est le fondement de notre norme de conduite et de philosophie morale.</p>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__num">02</span>
+                    <h3>Le travail et la prière (Sala – Sambila)</h3>
+                    <p>Les deux réalités sont indissociables. Le travail est reconnu non comme une corvée, une punition ou une malédiction, mais comme une vocation noble de dur labeur.</p>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__num">03</span>
+                    <h3>Le respect de la dignité humaine</h3>
+                    <p>Ce qui implique la justice, la transparence et la redevabilité à tous égards.</p>
+                </article>
             </div>
         </div>
-        <!-- slider Area End-->
-        <div class="whole-wrap">
-		<div class="container box_1170">
-<div class="section-top-border">
-					<h3 style="font-size:40px;text-align:center" class="text-heading"><u style="color: #f27420;">VALEURS </u></h3><br>
-				<div class="row">
-					<div class="col-md-3">
-						<img src="/assets/img/mission/histo.jpg" alt="" class="img-fluid">
-					</div>
-					<div class="col-md-9 mt-sm-20">
-				<p style="font-size:28px;line-height:50px;"class="sample-text">
-          1. L’Ethique chrétienne
-La Parole de Dieu est le fondement de notre norme de conduite et de philosophie morale. <br>
-2. Le travail et la prière (Sala - Sambila)<br>
-Les deux réalités sont indissociables. Le travail est reconnu non comme une corvée, une punition ou une malédiction, mais comme une vocation noble de dur labeur.  <br>
-3. Le respect de la dignité humaine
-C’est qui implique la justice,  transparence  et la redevabilité à tous égard.
-
-                
-			</p>
-					</div>
-				</div>
-			</div>
-           
-            </div>
-			</div>
-        <!--Mission -->
-    
-        <!-- mission fin-->
-
-    </main>
-    
-	<!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    </section>
+</main>
 @endsection

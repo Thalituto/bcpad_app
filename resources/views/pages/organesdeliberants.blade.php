@@ -1,76 +1,67 @@
 @extends('layouts.app', ['page' => 'organesdeliberants'])
 
-@section('title', 'BCPAD')
+@section('title', 'Organes délibérants - BCPAD')
 
-@push('styles')
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@endpush
+@section('description', "Les organes délibérants du BCPAD-CEC et du BCPAD-ONGD : comités, assemblée générale et conseil d'administration.")
 
 @section('content')
-<!-- Preloader Start -->
-    <!-- <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="/assets/img/logo/logo.png" alt="">
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span>Qui sommes-nous ?</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Organes délibérants</span>
+            </nav>
+            <h1>Organes délibérants du BCPAD</h1>
+            <p>Deux branches, deux organisations délibérantes.</p>
+        </div>
+    </section>
+
+    <section class="m-section m-page">
+        <div class="container">
+            <div class="m-narrow">
+                <span class="m-rule"></span>
+                <h2>Deux branches, des organes distincts</h2>
+                <p class="m-lead">
+                    Les deux branches du BCPAD, à savoir le <strong>BCPAD-CEC</strong> et le <strong>BCPAD-ONGD</strong>, ont des organes délibérants différents :
+                </p>
+            </div>
+
+            <div class="m-cards">
+                <article class="m-card">
+                    <span class="m-card__tag">Bureau technique</span>
+                    <h3>BCPAD-CEC</h3>
+                    <p>Les organes délibérants du BCPAD-CEC sont :</p>
+                    <ul class="m-objectives" style="margin-top: 14px;">
+                        <li><span>Le Comité de pilotage</span></li>
+                        <li><span>Le Comité de gestion</span></li>
+                    </ul>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__tag">ONG de développement</span>
+                    <h3>BCPAD-ONGD</h3>
+                    <p>Les organes délibérants du BCPAD-ONGD sont :</p>
+                    <ul class="m-objectives" style="margin-top: 14px;">
+                        <li><span>L’Assemblée générale</span></li>
+                        <li><span>Le Conseil d’administration</span></li>
+                        <li><span>Le Comité de gestion</span></li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="m-doc-callout" style="margin-top: 40px; margin-bottom: 0;">
+                <div>
+                    <h2>Organes délibérants : attributions et membres</h2>
+                    <p>Télécharger le document pour plus d’informations sur les attributions et les membres.</p>
                 </div>
+                <a class="m-btn m-btn--primary" href="/assets/pdf/ORGANES%20DELIBERANTS%20DU%20BCPAD,%20attributions%20et%20membres.pdf#toolbar=0" target="_blank" rel="noopener">
+                    <i class="fa fa-file-pdf"></i> Lire le document (PDF)
+                </a>
             </div>
         </div>
-    </div> -->
-    <!-- Preloader Start -->
-
-    
-    <main>
-
-        <!-- slider Area Start-->
-        <div class="slider-area ">
-            <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>ORGANES DELIBERANTS DU BCPAD</h2>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- slider Area End-->
-        <div class="whole-wrap">
-		<div class="container box_1170">
-
-            <section class="sample-text-area">
-		<div class="container box_1170">
-             <!--Premier--><h3 style="font-size:35px;text-align:left" class="text-heading"><u style="color: #f27420;">ORGANES DELIBERANTS DU BCPAD</u></h3>
-            <h3 style="font-size:30px"class="text-heading">Les deux branches du BCPAD, à savoir le <b style="color: #f27420;"> BCPAD-CEC</b> et le<b style="color: #f27420;"> BCPAD-ONGD</b> ont des organes délibérants différents :</h3>
-           
-			<p style="font-size:25px;line-height:50px;"class="sample-text">
--Les organes délibérants du BCPAD-CEC sont : Le Comité de pilotage et le comité de gestion ;<br>
--Les organes délibérants du BCPAD-ONGD sont : l’Assemblée Générale, le Conseil d’Administration et le comité de gestion.
-
-			</p><br><br>
-                      <!--second-->
-             <h3 style="font-size:30px;text-align:center"class="text-heading">Plus d'infos:<br></h3>
-             <!--trois-->
-            <h3 style="font-size:30px;text-align:center"class="text-heading"><a href="/assets/pdf/ORGANES%20DELIBERANTS%20DU%20BCPAD,%20attributions%20et%20membres.pdf#toolbar=0"><img src="/assets/pdf/pdf1.png" height="140px"><br>Cliquez ici</a></h3>
-             <!--trois-->
-           
-          
-		</div>
-	</section>
-            </div>
-			</div>
-        <!--Mission -->
-    
-        <!-- mission fin-->
-
-    </main>
-  
-	<!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    </section>
+</main>
 @endsection

@@ -1,178 +1,99 @@
 @extends('layouts.app', ['page' => 'presentation'])
 
-@section('title', 'BCPAD')
+@section('title', 'Présentation - BCPAD')
 
-@push('vendor_styles')
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-@endpush
-
-@push('styles')
-<link rel="stylesheet" href="/assets/css/presentation.css">
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@endpush
-
-@push('head_scripts')
-@verbatim
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-@endverbatim
-@endpush
+@section('description', "Présentation du BCPAD : bureau technique de la Communauté Évangélique du Congo (BCPAD-CEC) et ONG de développement (BCPAD-ONGD 23ème CEC).")
 
 @section('content')
-<!-- Preloader Start 
-    <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="/assets/img/logo/CEC.jpg" alt=""> 
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span>Qui sommes-nous ?</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Présentation</span>
+            </nav>
+            <h1>Présentation du BCPAD</h1>
+            <p>Un bureau technique de la CEC et une ONG de développement au service des communautés.</p>
+        </div>
+    </section>
+
+    <section class="m-section m-page">
+        <div class="container">
+            <div class="m-split m-split--media-wide">
+                <figure class="m-figure m-figure--offset">
+                    <img src="/assets/img/presentation/Bureau%20BCPAD.jpg" alt="Siège du BCPAD">
+                </figure>
+                <div>
+                    <span class="m-rule"></span>
+                    <h2>Le Bureau de Coordination et d’Appui aux Actions de Développement</h2>
+                    <p class="m-lead">
+                        Le Bureau de Coordination et d’Appui aux Actions de Développement (BCPAD) est une œuvre de la Communauté Évangélique du Congo (23<sup>e</sup> CEC).
+                    </p>
+                    <p>
+                        Il intervient pour l’amélioration des conditions de vie des communautés à travers l’ingénierie de projets, la maîtrise d’œuvre et la maîtrise d’ouvrage déléguée.
+                    </p>
+                </div>
+            </div>
+
+            <div class="m-cards">
+                <article class="m-card">
+                    <span class="m-card__tag">Bureau technique</span>
+                    <h3>BCPAD-CEC</h3>
+                    <p>Un Bureau Technique au rang des départements dans la Communauté Évangélique du Congo (CEC).</p>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__tag">ONG de développement</span>
+                    <h3>BCPAD-ONGD</h3>
+                    <p>Une Organisation Non Gouvernementale de Développement de la Communauté Évangélique du Congo (ONGD BCPAD-23<sup>e</sup> CEC).</p>
+                </article>
+            </div>
+
+            <div class="m-panel">
+                <h2>La structure organisationnelle du BCPAD</h2>
+                <p>La structure organisationnelle du BCPAD se présente de la manière suivante :</p>
+                <div class="m-panel__media">
+                    <img src="/assets/img/presentation/orni.png" alt="Organigramme du BCPAD" loading="lazy">
+                </div>
+            </div>
+
+            <div class="m-panel">
+                <h2>Rayon d’action du BCPAD</h2>
+                <p>Le rayon d’action du BCPAD sur la carte :</p>
+                <div class="m-panel__media">
+                    <img src="/assets/img/presentation/rayonda.png" alt="Carte du rayon d'action du BCPAD" loading="lazy">
                 </div>
             </div>
         </div>
-    </div>
-    -->
-     
+    </section>
 
-    
-     <div class="slider-area ">
-            <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center">
-                   
-                  <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>Présentation du BCPAD </h2>
-                            </div>
-                        </div>
-                    </div>
+    <section class="m-counters" aria-label="Le BCPAD en chiffres">
+        <div class="container">
+            <div class="m-counters__grid">
+                <div class="m-counter">
+                    <i class="fa fa-briefcase"></i>
+                    <h3 class="timer count-title count-number" data-to="28" data-speed="1500">28</h3>
+                    <p class="count-text">Années d’expérience</p>
                 </div>
+                <div class="m-counter">
+                    <i class="fa fa-file-alt"></i>
+                    <h3 class="timer count-title count-number" data-to="5" data-speed="1500">5</h3>
+                    <p class="count-text">Rapports publiés</p>
+                </div>
+                <a href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0" class="m-counter m-counter--link" target="_blank" rel="noopener">
+                    <i class="fa fa-building"></i>
+                    <h3 class="timer count-title count-number" data-to="110" data-speed="1500">110</h3>
+                    <p class="count-text">Projets réalisés</p>
+                </a>
+                <a href="{{ route('pages.partenaires') }}" class="m-counter m-counter--link">
+                    <i class="fa fa-handshake"></i>
+                    <h3 class="timer count-title count-number" data-to="11" data-speed="1500">11</h3>
+                    <p class="count-text">Partenaires</p>
+                </a>
             </div>
         </div>
-    <!-- slider Area End-->
-
-    <!-- ================ presentation section start ================= -->
-    <div class="container box_1170">
-        <br><br>
-        
-           <div class="frame">
-  <img style="width: 100%;height: 100%;" src="/assets/img/presentation/Bureau%20BCPAD.jpg" alt="Nature">
-</div>
-       
-             
-    <div class="pres">
-             <!-- slider Area Start-->
-          
-			<div class="sec-title">
-        <br><h3><u style="color: #f27420;">Présentation du BCPAD</u>
-             </h3>
-              
-        </div>
-        <!--debut -->
-     
-        <div class="presentext">
-          
-       
-             <h1 style="font-size:25px"> LE BUREAU DE COORDINATION ET D’APPUI AUX ACTIONS DE DEVELOPPEMENT(BCPAD) EST:</h1> 
- <ul>  
-     
-	<li><p style="margin-top:20px;line-height:25px;font-size:23px">1.Un Bureau Technique au rang des départements dans la CEC (BCPAD-CEC) ; 	</p></li>
-            
-<li><p style="font-size:23px;line-height:40px;">2. Une  Organisation Non Gouvernementale de Développement de la Communauté Evangélique du Congo (ONGD BCPAD-23ème CEC)  </p></li>
-     </ul>       
-            
-</div>               
-            
-               <div class="sec-title">
-        <br> <h2 style="font-size:25px">La Structure organisationnelle du BCPAD se presente de la manière suivante:</h2>
-        </div>
- 
-	  <div class="frame1">
-  <img style="width: 100%;height: 100%;" src="/assets/img/presentation/orni.png" alt="Nature">
-</div>
-       
-         
-           		<div class="sec-title">
-        <br><h2 style="font-size:30px">Rayon d'action du BCPAD, voir dans la carte ci-dessous
-             </h2>
-        </div>
-      
-              <div class="frame">
-  <img style="width: 100%;height: 100%;" src="/assets/img/presentation/rayonda.png" alt="Nature">
-</div>  
-    
-              </div></div>
-       <br><br>
-    <!-- ================ presentation section end ================= -->
-    <!-- Want To Work Start -->
-  <div class="wantToWork-area w-padding">
-            <div class="container">
-                
-		<div class="row text-center">
-	        <div class="col">
-	        <div class="counter">
-      <i class="fa fa-briefcase fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="28" data-speed="1500"></h2>
-       <p class="count-text ">Années d'expériences</p>
-    </div>
-	        </div>
-              <div class="col">
-               <div class="counter">
-      <i class="fa fa-file fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="5" data-speed="1500"></h2>
-      <p class="count-text ">rapport</p>
-    </div>
-              </div>
-              <div class="col">
-                  <div class="counter">
-                    
-      <i class="fa fa-building fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="110" data-speed="1500"></h2>
-                      <a style="color:#212529;"href="/assets/pdf/RéalisationsBCPAD.pdf#toolbar=0"><p class="count-text ">Projets réalisés</p></a>
-    </div></div>
-              <div class="col">
-              <div class="counter">
-             
-      <i class="fa fa-handshake fa-4x"></i>
-      <h2 class="timer count-title count-number" data-to="11" data-speed="1500"></h2>
-                  <a style="color:#212529;"href="{{ route('pages.partenaires') }}">
-                  <p class="count-text ">Partenaires</p></a>
-    </div>
-              </div>
-         </div>
-</div>
-
-    </div>
-
-    <!-- Want To Work End -->
-    
-    
-    <!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    </section>
+</main>
 @endsection
-
-@push('scripts')
-@verbatim
-<script>
-        $('#datepicker').datepicker({
-            iconsLibrary: 'fontawesome',
-            disableDaysOfWeek: [0, 0],
-        //     icons: {
-        //      rightIcon: '<span class="fa fa-caret-down"></span>'
-        //  }
-        });
-        $('#datepicker2').datepicker({
-            iconsLibrary: 'fontawesome',
-            icons: {
-             rightIcon: '<span class="fa fa-caret-down"></span>'
-         }
-
-        });
-        var timepicker = $('#timepicker').timepicker({
-         format: 'HH.MM'
-     });
-        </script>
-@endverbatim
-@endpush

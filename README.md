@@ -108,7 +108,10 @@ vendor/bin/pint --format agent
 - **Héros** : carrousel de la page d'accueil piloté par les slides de l'admin ; pages intérieures avec bandeau dégradé bleu nuit/orange (l'ancienne photo `Industries_hero.jpg` n'est plus utilisée).
 - **Accueil** : cartes de services, actualités en cartes compactes (image à gauche), galerie de réalisations, vidéo (vignette cliquable vers YouTube), mission du BCPAD et chiffres clés.
 - **Actualités** : article à la une + grille de cartes, pagination moderne ; page article avec photo entière (non recadrée) et visionneuse plein écran au clic, partage, articles associés.
-- **Galeries** : `/galerie`, `/tep` et `/loi-organique` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile). Photos des pages Présentation, Historique, Personnel et Maître d'œuvre modernisées (coins arrondis, grille responsive).
+- **Galeries** : `/galerie`, `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
+- **Pages de contenu modernisées** (mêmes composants graphiques que le reste du site : bandeau avec fil d'Ariane, cartes, listes, frise chronologique, grilles de photos, appels à l'action) :
+  - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
+  - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs, Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel et Personnel — pools et services (cartes équipe).
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
 - **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
 

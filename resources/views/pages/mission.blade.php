@@ -1,86 +1,64 @@
 @extends('layouts.app', ['page' => 'mission'])
 
-@section('title', 'BCPAD')
+@section('title', 'Mission et vision - BCPAD')
 
-@push('styles')
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@endpush
+@section('description', "La vision et la mission du BCPAD : le développement de tout homme et de tout l'homme par l'amélioration des conditions de vie des communautés de base.")
 
 @section('content')
-<!-- Preloader Start -->
-    <!-- <div id="preloader-active">
-        <div class="preloader d-flex align-items-center justify-content-center">
-            <div class="preloader-inner position-relative">
-                <div class="preloader-circle"></div>
-                <div class="preloader-img pere-text">
-                    <img src="/assets/img/logo/logo.png" alt="">
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span>Qui sommes-nous ?</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Mission et vision</span>
+            </nav>
+            <h1>Mission et vision</h1>
+            <p>Le développement de tout homme et de tout l’homme, au service des communautés de base.</p>
+        </div>
+    </section>
+
+    <section class="m-section m-page">
+        <div class="container">
+            <div class="m-split">
+                <figure class="m-figure m-figure--offset">
+                    <img src="/assets/img/mission/vision.png" alt="La vision du BCPAD" loading="lazy">
+                </figure>
+                <div>
+                    <span class="m-rule"></span>
+                    <h2>La vision du BCPAD</h2>
+                    <p class="m-lead">
+                        Le BCPAD aspire une société émergente, libérée et capable de se prendre en charge, jouissant de son bien-être et de la dignité humaine.
+                    </p>
                 </div>
             </div>
-        </div>
-    </div> -->
-    <!-- Preloader Start -->
 
-    
-    <main>
-
-        <!-- slider Area Start-->
-        <div class="slider-area ">
-            <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>Mission et Vision du BCPAD</h2>
-                            </div>
-                        </div>
-                    </div>
+            <div class="m-split">
+                <div>
+                    <span class="m-rule"></span>
+                    <h2>La mission du BCPAD</h2>
+                    <p class="m-lead">
+                        Le BCPAD a pour mission le développement de tout homme et de tout l’homme par l’amélioration des conditions de vie des communautés de base dans le rayon d’action de la CEC.
+                    </p>
+                    <p>
+                        En ce qui concerne la branche du BCPAD-ONGD, son rayon d’action s’étend aussi dans les autres provinces et en dehors de la République Démocratique du Congo.
+                    </p>
                 </div>
+                <figure class="m-figure m-figure--offset">
+                    <img src="/assets/img/mission/mission.jpg" alt="La mission du BCPAD" loading="lazy">
+                </figure>
+            </div>
+
+            <div class="m-cta">
+                <div>
+                    <h2>Découvrir les valeurs qui guident le BCPAD</h2>
+                    <p>Éthique chrétienne, travail et prière, respect de la dignité humaine.</p>
+                </div>
+                <a href="{{ route('pages.valeurs') }}" class="m-btn m-btn--ghost">Nos valeurs</a>
             </div>
         </div>
-        <!-- slider Area End-->
-        <div class="whole-wrap">
-		<div class="container box_1170">
-<div class="section-top-border">
-					<h3 style="font-size:40px;text-align:center" class="text-heading"><u style="color: #f27420;">LA VISION DU BCPAD</u></h3><br>
-				<div class="row">
-					<div class="col-md-3">
-						<img src="/assets/img/mission/vision.png" alt="" class="img-fluid">
-					</div>
-					<div class="col-md-9 mt-sm-20">
-				<p style="font-size:28px;line-height:50px;"class="sample-text">
-             Le BCPAD aspire une société émergente, libérée et capable<br> de se prendre en charge, jouissant de son bien-être et de la <br>dignité humaine. 
-                
-			</p>
-					</div>
-				</div>
-			</div>
-            <div class="section-top-border">
-					<h3 style="font-size:40px;text-align:center" class="text-heading"><u style="color: #f27420;">LA MISSION DU BCPAD</u></h3><br>
-				<div class="row">
-					<div class="col-md-3">
-						<img src="/assets/img/mission/mission.jpg" alt="" class="img-fluid">
-					</div>
-					<div class="col-md-9 mt-sm-20">
-				<p style="font-size:26px;line-height:50px;"class="sample-text">
-             Le BCPAD a pour mission le développement de tout homme et de tout l’homme par l’amélioration des conditions de vie des communautés de base dans le  rayon d’action de la CEC. <br>
-           En ce qui concerne la branche du BCPAD-ONGD son rayon d'action s'etend aussi dans les autres provinces et en dehors de la République Démocratique du Congo. 
-                
-                
-			</p>
-					</div>
-				</div>
-			</div>
-            </div>
-			</div>
-        <!--Mission -->
-    
-        <!-- mission fin-->
-
-    </main>
-   
-	<!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    </section>
+</main>
 @endsection

@@ -1,94 +1,62 @@
 @extends('layouts.app', ['page' => 'Operateur'])
 
-@section('title', 'BCPAD')
+@section('title', 'Opérateur - BCPAD')
 
-@push('vendor_styles')
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-@endpush
-
-@push('styles')
-<link rel="stylesheet" href="/assets/css/presentation.css">
-<link rel="stylesheet" href="/assets/css/activites.css">
-<link rel="stylesheet" href="/assets/css/gallery.css">
-@endpush
-
-@push('head_scripts')
-@verbatim
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-@endverbatim
-@endpush
+@section('description', "Le BCPAD est Opérateur dans l'ingénierie des projets de développement : genre, démocratie et droits humains, environnement, santé, éducation et archives.")
 
 @section('content')
-<div class="slider-area ">
-            <!-- Mobile Menu -->
-            <div class="single-slider slider-height2 d-flex align-items-center">
-                <div class="container">
-                    <div class="row">
-                        <div class="col-xl-12">
-                            <div class="hero-cap text-center">
-                                <h2>BCPAD Opérateur </h2>
-                            </div>
-                        </div>
-                    </div>
+<main>
+    <section class="m-page-hero">
+        <div class="container">
+            <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ route('home') }}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span>Services</span>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Opérateur</span>
+            </nav>
+            <h1>BCPAD-Opérateur</h1>
+            <p>Ingénierie des projets de développement : élaboration, suivi et évaluation.</p>
+        </div>
+    </section>
+
+    <section class="m-section m-page">
+        <div class="container">
+            <div class="m-narrow">
+                <span class="m-rule"></span>
+                <h2>Un opérateur au service du développement</h2>
+                <p class="m-lead">
+                    Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration, suivi et évaluation) dans les domaines suivants :
+                </p>
+            </div>
+
+            <div class="m-cards">
+                <article class="m-card">
+                    <span class="m-card__icon"><i class="fa fa-balance-scale"></i></span>
+                    <h3>Genre, démocratie et droits humains</h3>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__icon"><i class="fa fa-leaf"></i></span>
+                    <h3>Environnement, micro finances et entrepreneuriat</h3>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__icon"><i class="fa fa-heartbeat"></i></span>
+                    <h3>Santé</h3>
+                </article>
+                <article class="m-card">
+                    <span class="m-card__icon"><i class="fa fa-graduation-cap"></i></span>
+                    <h3>Éducation et archives</h3>
+                </article>
+            </div>
+
+            <div class="m-cta">
+                <div>
+                    <h2>Un projet à étudier, suivre ou évaluer ?</h2>
+                    <p>Échangeons sur vos besoins en ingénierie de projets de développement.</p>
                 </div>
+                <a href="{{ route('pages.contact') }}" class="m-btn m-btn--primary">Nous contacter</a>
             </div>
         </div>
-    <!-- slider Area End-->
-
-    <!-- ================ presentation section start ================= -->
-     
-		<div class="container">
-        <section class="sample-text-area">
-				<div class="container box_1170">
-
-			
-			<h3 style="font-size:35px" class="text-heading"><u style="color: #f27420;">BCPAD-OPERATEUR</u></h3>
-			<ul>
-            <p style="font-size:26px;line-height:40px" class="sample-text">
-		Le BCPAD est Opérateur dans l’ingénierie des projets de développement (élaboration-suivi-évaluation) dans les domaines suivants : 
-
-<li style="font-size:26px">-Genre, démocratie et droits humains  </li> 
-<li style="font-size:26px">-Environnement, micro finances et entrepreneuriat</li>
-<li style="font-size:26px">-Santé  </li>
-     <li style="font-size:26px">-Education et archives </li>
-                
-			</p>
-            
-            </ul>
-            <!-- Second -->
-            </div>
-		
-	</section>
-       </div>
-    <!-- ================ presentation section end ================= -->
-    <!-- Want To Work Start -->
-  
-    <!-- JS here -->
-	
-		<!-- All JS Custom Plugins Link Here here -->
+    </section>
+</main>
 @endsection
-
-@push('scripts')
-@verbatim
-<script>
-        $('#datepicker').datepicker({
-            iconsLibrary: 'fontawesome',
-            disableDaysOfWeek: [0, 0],
-        //     icons: {
-        //      rightIcon: '<span class="fa fa-caret-down"></span>'
-        //  }
-        });
-        $('#datepicker2').datepicker({
-            iconsLibrary: 'fontawesome',
-            icons: {
-             rightIcon: '<span class="fa fa-caret-down"></span>'
-         }
-
-        });
-        var timepicker = $('#timepicker').timepicker({
-         format: 'HH.MM'
-     });
-        </script>
-@endverbatim
-@endpush
