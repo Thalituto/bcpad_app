@@ -156,6 +156,21 @@ vendor/bin/pint --format agent
 - Le formulaire de contact est protégé par CSRF, pot de miel, limitation à 5 envois/minute par IP et validation serveur.
 - Les pages orphelines `services`, `activites` et `realisation` (non liées dans le menu) sont restées telles quelles pour le moment.
 
+## Pipeline GitHub Actions (CI / déploiement)
+
+- **Branches** : `dev` pour le développement, `main` pour la production. Les deux branches sont testées par la CI (PHPUnit + Pint sur PHP 8.4) à chaque push et pull request.
+- **Déploiement automatique** : un push (ou merge) sur `main` déclenche le job `deploy` **après succès des tests**, uniquement si la variable GitHub `DEPLOY_ENABLED` vaut `true` (Settings → Secrets and variables → Actions → Variables).
+- **Secrets GitHub à créer** (Settings → Secrets and variables → Actions → Secrets) :
+  - `SSH_HOST` : hôte SSH o2switch (ex. `bcpad-ongd.org` ou l'adresse fournie par o2switch) ;
+  - `SSH_USER` : utilisateur cPanel/SSH ;
+  - `SSH_PORT` : port SSH (facultatif, `22` par défaut) ;
+  - `SSH_PRIVATE_KEY` : clé privée SSH de déploiement (la clé publique correspondante est ajoutée dans `~/.ssh/authorized_keys` sur le serveur) ;
+  - `DEPLOY_PATH` : chemin du dépôt Laravel sur le serveur (ex. `/home/kine2562/bcpad_app`) ;
+  - `PHP_BIN` : binaire PHP 8.4 à utiliser en CLI (facultatif, `php` par défaut — ex. `/opt/cpanel/ea-php84/root/usr/bin/php`) ;
+  - `COMPOSER_BIN` : binaire Composer (facultatif, `composer` par défaut).
+- **Ce que fait le déploiement** : `git fetch` + `git reset --hard origin/main` dans `DEPLOY_PATH`, mode maintenance (`php artisan down --render=errors.503`), `composer install --no-dev`, `php artisan migrate --force`, `php artisan filament:assets`, `php artisan optimize`, puis `php artisan up` (le `up` est aussi appelé en cas d'échec). Le `.env` du serveur n'est jamais écrasé (ignoré par Git).
+- **Premier déploiement** : cloner le dépôt sur le serveur, créer le `.env`, lancer `composer install`, `php artisan migrate --force`, `php artisan bcpad:import-legacy --fresh`, les seeders (`SlideSeeder`, `TeamMemberSeeder`, `PartnerSeeder`, `VideoSeeder`, `GallerySeeder`), `php artisan filament:assets`, puis pointer la racine web du domaine vers `bcpad_app/public`. Ensuite activer `DEPLOY_ENABLED=true` pour laisser la pipeline prendre le relais.
+
 ## Déploiement o2switch (à venir)
 
 1. Passer le compte en **PHP 8.3 ou 8.4** (cPanel → Sélectionner une version de PHP → Apply).

@@ -1,10 +1,10 @@
-name: CI
+name: CI / Déploiement
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   pull_request:
-    branches: [main]
+    branches: [dev, main]
   workflow_dispatch:
 
 concurrency:
@@ -48,3 +48,58 @@ jobs:
 
       - name: Vérifier le style de code (Pint)
         run: vendor/bin/pint --test
+
+  deploy:
+    name: Déploiement production (main)
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Déploiement SSH sur o2switch
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          PHP_BIN: ${{ secrets.PHP_BIN || 'php' }}
+          COMPOSER_BIN: ${{ secrets.COMPOSER_BIN || 'composer' }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SSH_HOST:-}" ] || [ -z "${SSH_USER:-}" ] || [ -z "${SSH_PRIVATE_KEY:-}" ] || [ -z "${DEPLOY_PATH:-}" ]; then
+            echo "Secrets de déploiement manquants : SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, DEPLOY_PATH." >&2
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" \
+            "DEPLOY_PATH=$(printf '%q' "$DEPLOY_PATH") PHP_BIN=$(printf '%q' "$PHP_BIN") COMPOSER_BIN=$(printf '%q' "$COMPOSER_BIN") bash -s" <<'ENDSSH'
+          set -euo pipefail
+
+          cd "$DEPLOY_PATH"
+
+          git fetch --prune origin
+          git checkout main
+          git reset --hard origin/main
+
+          COMPOSER_PATH="$(command -v "$COMPOSER_BIN")"
+
+          "$PHP_BIN" artisan down --render=errors.503 --retry=60 || true
+          trap '$PHP_BIN artisan up || true' EXIT
+
+          "$PHP_BIN" "$COMPOSER_PATH" install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          "$PHP_BIN" artisan migrate --force
+          "$PHP_BIN" artisan filament:assets
+          "$PHP_BIN" artisan optimize
+          "$PHP_BIN" artisan up
+          trap - EXIT
+          ENDSSH
