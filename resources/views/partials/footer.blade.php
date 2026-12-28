@@ -41,7 +41,6 @@
                         <li class="{{ $page === 'gallerybcpad' ? 'active' : '' }}"><a href="{{ route('pages.gallerybcpad') }}">Voir les projets en images</a></li>
                         <li class="{{ $page === 'contact' ? 'active' : '' }}"><a href="{{ route('pages.contact') }}">Contact</a></li>
                         <li><a href="#">Services</a></li>
-                        <li><a href="#">Support</a></li>
                     </ul>
                 </div>
 

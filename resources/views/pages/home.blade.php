@@ -154,12 +154,16 @@
     </section>
 
     {{-- ==================== VIDÉO ==================== --}}
+    @php $featuredVideo = $videos->first(); @endphp
+    @if ($featuredVideo)
     <section class="m-section m-video" aria-labelledby="home-video-title">
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-lg-8 mb-4 mb-lg-0">
-                    <a class="m-video__facade" href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" target="_blank" rel="noopener" aria-label="Regarder la vidéo « Résumé des activités 2023-2025 – BCPAD / 23e CEC » sur YouTube">
-                        <img src="https://i.ytimg.com/vi/Taj-HoffZv8/hqdefault.jpg" alt="Résumé des activités 2023-2025 du BCPAD" loading="lazy">
+                    <a class="m-video__facade" href="{{ $featuredVideo->url }}" target="_blank" rel="noopener" aria-label="Regarder la vidéo « {{ $featuredVideo->title }} » sur YouTube">
+                        @if ($featuredVideo->thumbnailUrl())
+                            <img src="{{ $featuredVideo->thumbnailUrl() }}" alt="{{ $featuredVideo->title }}" loading="lazy">
+                        @endif
                         <span class="m-video__overlay"></span>
                         <span class="m-video__play"><i class="fa fa-play"></i></span>
                         <span class="m-video__label">Regarder sur YouTube</span>
@@ -169,16 +173,16 @@
                     <div class="m-video__aside">
                         <h2 id="home-video-title">Retrouvez toutes les vidéos sur notre chaîne YouTube</h2>
                         <ul class="m-video__list">
-                            <li><a href="https://youtu.be/Taj-HoffZv8?si=nzcB8n9dz09MQz1u" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Résumé des activités 2023-2025 – BCPAD / 23e CEC</span></a></li>
-                            <li><a href="https://www.youtube.com/watch?v=lNCCLmx9mkA" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>Activités du BCPAD 2021-2023</span></a></li>
-                            <li><a href="https://youtu.be/Q1Zf7LBvKe8" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>BCPAD, travaux territoire de Luozi 2017-2018</span></a></li>
-                            <li><a href="https://youtu.be/8Rv1LGidzak" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>BCPAD, activités 2017-2019</span></a></li>
+                            @foreach ($videos->take(4) as $video)
+                                <li><a href="{{ $video->url }}" target="_blank" rel="noopener"><i class="fa fa-play"></i><span>{{ $video->title }}</span></a></li>
+                            @endforeach
                         </ul>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    @endif
 
     {{-- ==================== MISSION ==================== --}}
     <section class="m-section m-mission" aria-labelledby="home-mission-title">

@@ -345,7 +345,31 @@
         });
     }
 
+    function initVideoCards() {
+        var facades = Array.prototype.slice.call(document.querySelectorAll('[data-video-embed]'));
+
+        facades.forEach(function (facade) {
+            facade.addEventListener('click', function () {
+                var embedUrl = facade.getAttribute('data-video-embed');
+
+                if (!embedUrl) {
+                    return;
+                }
+
+                var iframe = document.createElement('iframe');
+                iframe.setAttribute('src', embedUrl + '?autoplay=1&rel=0');
+                iframe.setAttribute('title', facade.getAttribute('data-video-title') || 'Vidéo');
+                iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                iframe.setAttribute('allowfullscreen', '');
+                iframe.className = 'm-video-card__iframe';
+                facade.replaceWith(iframe);
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        initVideoCards();
+
         document.querySelectorAll('[data-slider]').forEach(initHeroSlider);
 
         var lightboxElement = document.querySelector('[data-lightbox]');

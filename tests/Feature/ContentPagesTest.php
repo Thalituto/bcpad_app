@@ -26,6 +26,7 @@ class ContentPagesTest extends TestCase
             'axes strategiques' => ['/axes-strategiques', 'OS 4'],
             'organes deliberants' => ['/organes-deliberants', 'Conseil d’administration'],
             'partenaires' => ['/partenaires', 'Les principaux partenaires du BCPAD-ONGD sont :'],
+            'videos' => ['/videos', 'Vidéos BCPAD'],
             'personnel' => ['/personnel', 'Ir. Sylvain TUTONDELE MAHEMA'],
         ];
     }

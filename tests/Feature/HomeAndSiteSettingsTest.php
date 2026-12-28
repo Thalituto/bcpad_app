@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Partner;
 use App\Models\Setting;
 use App\Models\Slide;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -110,6 +111,49 @@ class HomeAndSiteSettingsTest extends TestCase
             ->assertSee('Partenaire Visible')
             ->assertDontSee('Partenaire Caché')
             ->assertSee('m-footer__partners', false);
+    }
+
+    public function test_videos_page_and_home_display_videos_added_in_admin(): void
+    {
+        Video::factory()->create([
+            'title' => 'Vidéo ajoutée dans l’admin',
+            'url' => 'https://www.youtube.com/watch?v=abcdefghijk',
+        ]);
+
+        $this->get('/videos')
+            ->assertOk()
+            ->assertSee('Vidéos BCPAD')
+            ->assertSee('Vidéo ajoutée dans l’admin')
+            ->assertSee('https://www.youtube.com/embed/abcdefghijk')
+            ->assertSee('https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg')
+            ->assertDontSee('BCPAD, activités_2017-2019');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Vidéo ajoutée dans l’admin')
+            ->assertSee('https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg')
+            ->assertDontSee('BCPAD, activités_2017-2019');
+    }
+
+    public function test_videos_page_and_home_fall_back_to_legacy_videos_when_table_is_empty(): void
+    {
+        $this->get('/videos')
+            ->assertOk()
+            ->assertSee('Résumé des activités 2023-2025 – BCPAD / 23e CEC')
+            ->assertSee('BCPAD, activités_2017-2019');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Résumé des activités 2023-2025 – BCPAD / 23e CEC')
+            ->assertSee('BCPAD, activités_2017-2019');
+    }
+
+    public function test_footer_no_longer_contains_the_dead_support_link(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Liens Important')
+            ->assertDontSee('>Support</a>', false);
     }
 
     public function test_inner_pages_no_longer_reference_the_old_hero_photo(): void

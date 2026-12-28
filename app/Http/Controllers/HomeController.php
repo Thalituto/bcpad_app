@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\Slide;
+use App\Models\Video;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -33,7 +34,12 @@ class HomeController extends Controller
             $slides = collect(Slide::DEFAULTS)->map(static fn (array $attributes): Slide => new Slide([...$attributes, 'is_active' => true]));
         }
 
-        return view('pages.home', ['page' => 'home', 'posts' => $posts, 'slides' => $this->slidesForView($slides)]);
+        return view('pages.home', [
+            'page' => 'home',
+            'posts' => $posts,
+            'slides' => $this->slidesForView($slides),
+            'videos' => Video::visible(),
+        ]);
     }
 
     /**

@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\VideoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,7 +32,6 @@ $staticPages = [
     'services' => 'services',
     'activites' => 'activites',
     'gallerybcpad' => 'galerie',
-    'videos' => 'videos',
     'contact' => 'contact',
 ];
 
@@ -49,6 +49,7 @@ Route::middleware('throttle:public-site')->group(function () use ($staticPages):
     Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
 
     Route::get('/personnel', [TeamController::class, 'index'])->name('pages.personelbcpad');
+    Route::get('/videos', [VideoController::class, 'index'])->name('pages.videos');
     Route::redirect('/personnel-b', '/personnel', 301)->name('pages.personelbcpadb');
 
     foreach ($staticPages as $key => $uri) {
