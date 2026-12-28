@@ -659,22 +659,28 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Mot de passe généré');
     }
 
-    public function test_user_password_can_only_be_changed_on_edit_with_at_least_eight_characters(): void
+    public function test_password_cannot_be_changed_when_editing_a_user(): void
     {
         $this->actingAs($this->superAdmin());
-        $user = User::factory()->create(['role' => User::ROLE_MODO]);
+        $user = User::factory()->create([
+            'name' => 'Compte À Modifier',
+            'role' => User::ROLE_MODO,
+            'password' => 'mot-de-passe-initial',
+        ]);
+
+        // Aucun champ mot de passe dans le formulaire d'édition d'un utilisateur.
+        $this->get('/bcpadmin/users/'.$user->id.'/edit')
+            ->assertOk()
+            ->assertDontSee('Nouveau mot de passe')
+            ->assertDontSee('Mot de passe');
 
         Livewire::test(EditUser::class, ['record' => $user->getKey()])
-            ->fillForm(['password' => '1234'])
-            ->call('save')
-            ->assertHasFormErrors(['password']);
-
-        Livewire::test(EditUser::class, ['record' => $user->getKey()])
-            ->fillForm(['password' => 'nouveau-mot-de-passe'])
+            ->fillForm(['name' => 'Compte Renommé'])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertTrue(Hash::check('nouveau-mot-de-passe', $user->fresh()->password));
+        $this->assertSame('Compte Renommé', $user->fresh()->name);
+        $this->assertTrue(Hash::check('mot-de-passe-initial', $user->fresh()->password));
     }
 
     public function test_article_author_is_the_connected_user_and_is_displayed_on_the_site(): void

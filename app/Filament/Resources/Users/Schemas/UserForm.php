@@ -54,15 +54,6 @@ class UserForm
                                 : (auth()->user()?->isSuperAdmin()
                                     ? 'Vous pouvez créer des administrateurs et des modérateurs. Il ne peut y avoir qu’un seul super administrateur.'
                                     : 'Vous pouvez créer et gérer uniquement les modérateurs.')),
-                        TextInput::make('password')
-                            ->label('Nouveau mot de passe')
-                            ->password()
-                            ->revealable()
-                            ->minLength(8)
-                            ->maxLength(255)
-                            ->visible(static fn (string $operation): bool => $operation === 'edit')
-                            ->dehydrated(static fn (?string $state): bool => filled($state))
-                            ->helperText('Laisser vide pour conserver le mot de passe actuel.'),
                     ]),
             ]);
     }
