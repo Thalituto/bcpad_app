@@ -32,18 +32,28 @@ class UserForm
                             ->unique(ignoreRecord: true),
                         Select::make('role')
                             ->label('Rôle')
-                            ->options(static fn (?User $record): array => $record?->isSuperAdmin()
-                                ? [User::ROLE_SUPERADMIN => 'Super administrateur (unique)']
-                                : [
+                            ->options(static function (?User $record): array {
+                                if ($record?->isSuperAdmin()) {
+                                    return [User::ROLE_SUPERADMIN => 'Super administrateur (unique)'];
+                                }
+
+                                if (! auth()->user()?->isSuperAdmin()) {
+                                    return [User::ROLE_MODO => 'Modérateur'];
+                                }
+
+                                return [
                                     User::ROLE_ADMIN => 'Administrateur',
                                     User::ROLE_MODO => 'Modérateur',
-                                ])
+                                ];
+                            })
                             ->required()
                             ->default(User::ROLE_MODO)
                             ->disabled(static fn (?User $record): bool => $record?->getKey() === auth()->id() || ($record?->isSuperAdmin() ?? false))
                             ->helperText(static fn (?User $record): string => $record?->isSuperAdmin()
                                 ? 'Le super administrateur est unique : son rôle ne peut pas être modifié.'
-                                : 'Vous pouvez créer des administrateurs et des modérateurs. Il ne peut y avoir qu’un seul super administrateur.'),
+                                : (auth()->user()?->isSuperAdmin()
+                                    ? 'Vous pouvez créer des administrateurs et des modérateurs. Il ne peut y avoir qu’un seul super administrateur.'
+                                    : 'Vous pouvez créer et gérer uniquement les modérateurs.')),
                         TextInput::make('password')
                             ->label('Nouveau mot de passe')
                             ->password()

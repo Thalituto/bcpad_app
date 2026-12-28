@@ -71,10 +71,18 @@ class Dashboard extends BaseDashboard
             ],
         ];
 
-        if ($isSuperAdmin) {
-            $users = User::query()->count();
-            $admins = User::query()->whereIn('role', [User::ROLE_SUPERADMIN, User::ROLE_ADMIN])->count();
+        if ($isAdmin) {
             $moderators = User::query()->where('role', User::ROLE_MODO)->count();
+
+            if ($isSuperAdmin) {
+                $users = User::query()->count();
+                $admins = User::query()->whereIn('role', [User::ROLE_SUPERADMIN, User::ROLE_ADMIN])->count();
+            } else {
+                // Un administrateur ne voit jamais le super administrateur.
+                $users = User::query()->where('role', '!=', User::ROLE_SUPERADMIN)->count();
+                $admins = User::query()->where('role', User::ROLE_ADMIN)->count();
+            }
+
             $stats[] = [
                 'label' => 'Utilisateurs',
                 'value' => $users,
@@ -194,7 +202,7 @@ class Dashboard extends BaseDashboard
             ],
         ];
 
-        if ($isSuperAdmin) {
+        if ($isAdmin) {
             $actions[] = [
                 'label' => 'Utilisateurs',
                 'url' => UserResource::getUrl('index'),
@@ -202,9 +210,6 @@ class Dashboard extends BaseDashboard
                 'style' => 'ghost',
                 'external' => false,
             ];
-        }
-
-        if ($isAdmin) {
             $actions[] = [
                 'label' => 'Réglages',
                 'url' => ManageSettings::getUrl(),

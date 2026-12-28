@@ -227,7 +227,7 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/posts')->assertOk();
         $this->get('/admin/reglages')->assertOk();
-        $this->get('/admin/users')->assertForbidden();
+        $this->get('/admin/users')->assertOk();
     }
 
     public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
@@ -253,9 +253,11 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Configurer dans mon profil');
     }
 
-    public function test_administrator_can_manage_content_settings_and_activity_but_not_users(): void
+    public function test_administrator_can_manage_moderators_but_never_sees_the_super_admin(): void
     {
+        Mail::fake();
         $superAdmin = $this->superAdmin();
+        $otherAdmin = $this->plainAdmin();
         $moderator = $this->moderator();
         $admin = $this->plainAdmin();
         $this->actingAs($admin);
@@ -270,26 +272,63 @@ class AdminPanelTest extends TestCase
             '/admin/messages',
             '/admin/reglages',
             '/admin/activities',
+            '/admin/users',
+            '/admin/users/create',
+            '/admin/users/'.$moderator->getKey().'/edit',
         ] as $url) {
             $this->get($url)->assertOk();
         }
 
-        // Les utilisateurs sont réservés au super administrateur.
-        $this->get('/admin/users')->assertForbidden();
-        $this->get('/admin/users/create')->assertForbidden();
-        $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertForbidden();
-        $this->get('/admin/users/'.$moderator->getKey().'/edit')->assertForbidden();
-        $this->assertFalse(UserResource::canViewAny());
-        $this->assertFalse(UserResource::canCreate());
-        $this->assertFalse(UserResource::canEdit($moderator));
-        $this->assertFalse(UserResource::canDelete($moderator));
+        // Le super administrateur est invisible pour un administrateur.
+        $this->get('/admin/users')
+            ->assertOk()
+            ->assertSee($moderator->name)
+            ->assertDontSee($superAdmin->name)
+            ->assertDontSee($superAdmin->email);
+
+        $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertNotFound();
+
+        // Un administrateur ne peut ni modifier ni supprimer un autre admin ni le super admin.
+        $this->get('/admin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
+        $this->assertFalse(UserResource::canEdit($superAdmin));
+        $this->assertFalse(UserResource::canEdit($otherAdmin));
+        $this->assertFalse(UserResource::canDelete($superAdmin));
+        $this->assertFalse(UserResource::canDelete($otherAdmin));
+        $this->assertTrue(UserResource::canEdit($moderator));
+        $this->assertTrue(UserResource::canDelete($moderator));
+        $this->assertFalse(UserResource::canDeleteAny());
+
+        // Il peut créer un modérateur, mais pas un administrateur ni un super administrateur.
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Modérateur Ajouté Par Admin',
+                'email' => 'modo-ajoute@bcpad.test',
+                'role' => User::ROLE_ADMIN,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['role']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Modérateur Ajouté Par Admin',
+                'email' => 'modo-ajoute@bcpad.test',
+                'role' => User::ROLE_MODO,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'modo-ajoute@bcpad.test',
+            'role' => User::ROLE_MODO,
+        ]);
 
         Livewire::test(Dashboard::class)
             ->assertOk()
             ->assertSee('Visites du site')
             ->assertSee('Activité récente')
-            ->assertSee('Réglages')
-            ->assertDontSee('Utilisateurs');
+            ->assertSee('Utilisateurs')
+            ->assertDontSee('Comptes utilisateurs')
+            ->assertDontSee('Sécurité du backoffice');
     }
 
     public function test_super_admin_can_manage_admins_and_moderators_but_never_create_a_second_super_admin(): void

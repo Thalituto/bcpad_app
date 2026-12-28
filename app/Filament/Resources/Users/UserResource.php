@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
@@ -48,7 +49,7 @@ class UserResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function canViewAny(): bool
@@ -63,19 +64,60 @@ class UserResource extends Resource
 
     public static function canEdit(Model $record): bool
     {
-        return static::canAccess();
+        $actor = auth()->user();
+
+        if (! $actor instanceof User) {
+            return false;
+        }
+
+        if ($actor->isSuperAdmin()) {
+            return true;
+        }
+
+        // Un administrateur ne peut gérer que les modérateurs (jamais le super admin ni un admin).
+        return $actor->isAdmin() && $record->role === User::ROLE_MODO;
     }
 
     public static function canDelete(Model $record): bool
     {
-        return static::canAccess()
-            && ! $record->isSuperAdmin()
-            && $record->getKey() !== auth()->id();
+        $actor = auth()->user();
+
+        if (! $actor instanceof User) {
+            return false;
+        }
+
+        // Le super administrateur est unique et ne peut jamais être supprimé.
+        if ($record->isSuperAdmin() || $record->getKey() === $actor->getKey()) {
+            return false;
+        }
+
+        if ($actor->isSuperAdmin()) {
+            return true;
+        }
+
+        // Un administrateur ne peut supprimer que les modérateurs.
+        return $actor->isAdmin() && $record->role === User::ROLE_MODO;
     }
 
     public static function canDeleteAny(): bool
     {
-        return static::canAccess();
+        return auth()->user()?->isSuperAdmin() ?? false;
+    }
+
+    /**
+     * Un administrateur ne voit jamais le compte super administrateur.
+     *
+     * @return Builder<User>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        if (! (auth()->user()?->isSuperAdmin() ?? false)) {
+            $query->where('role', '!=', User::ROLE_SUPERADMIN);
+        }
+
+        return $query;
     }
 
     public static function form(Schema $schema): Schema
