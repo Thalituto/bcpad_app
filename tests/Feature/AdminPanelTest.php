@@ -46,6 +46,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -237,8 +238,12 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Configurer dans mon profil');
     }
 
-    public function test_administrator_can_manage_content_settings_and_activity_but_not_users(): void
+    public function test_administrator_can_manage_content_settings_activity_and_moderators_only(): void
     {
+        Mail::fake();
+        $superAdmin = $this->superAdmin();
+        $otherAdmin = $this->plainAdmin();
+        $moderator = $this->moderator();
         $admin = $this->plainAdmin();
         $this->actingAs($admin);
 
@@ -252,30 +257,66 @@ class AdminPanelTest extends TestCase
             '/admin/messages',
             '/admin/reglages',
             '/admin/activities',
+            '/admin/users',
+            '/admin/users/create',
+            '/admin/users/'.$moderator->getKey().'/edit',
         ] as $url) {
             $this->get($url)->assertOk();
         }
 
-        $this->get('/admin/users')->assertForbidden();
-        $this->get('/admin/users/create')->assertForbidden();
+        // Un administrateur ne peut ni modifier ni supprimer un admin ou le super admin.
+        $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertForbidden();
+        $this->get('/admin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
+        $this->assertFalse(UserResource::canEdit($superAdmin));
+        $this->assertFalse(UserResource::canEdit($otherAdmin));
+        $this->assertFalse(UserResource::canDelete($superAdmin));
+        $this->assertFalse(UserResource::canDelete($otherAdmin));
+        $this->assertTrue(UserResource::canEdit($moderator));
+        $this->assertTrue(UserResource::canDelete($moderator));
+        $this->assertFalse(UserResource::canDeleteAny());
+
+        // Il peut créer un modérateur, mais pas un administrateur ni un super administrateur.
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Modérateur Ajouté Par Admin',
+                'email' => 'modo-ajoute@bcpad.test',
+                'role' => User::ROLE_ADMIN,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['role']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Modérateur Ajouté Par Admin',
+                'email' => 'modo-ajoute@bcpad.test',
+                'role' => User::ROLE_MODO,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'modo-ajoute@bcpad.test',
+            'role' => User::ROLE_MODO,
+        ]);
 
         Livewire::test(Dashboard::class)
             ->assertOk()
             ->assertSee('Visites du site')
             ->assertSee('Activité récente')
-            ->assertDontSee('Utilisateurs');
+            ->assertSee('Utilisateurs');
     }
 
-    public function test_super_admin_is_the_only_role_allowed_to_manage_users(): void
+    public function test_super_admin_can_manage_admins_and_moderators_but_never_create_a_second_super_admin(): void
     {
+        Mail::fake();
+        $superAdmin = $this->superAdmin();
+        $this->actingAs($superAdmin);
+
         $this->assertSame([
             User::ROLE_SUPERADMIN => 'Super administrateur',
             User::ROLE_ADMIN => 'Administrateur',
             User::ROLE_MODO => 'Modérateur',
         ], User::roleOptions());
-
-        $superAdmin = $this->superAdmin();
-        $this->actingAs($superAdmin);
 
         $this->assertTrue(UserResource::canViewAny());
         $this->assertTrue(UserResource::canCreate());
@@ -283,9 +324,59 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/users')->assertOk();
         $this->get('/admin/users/create')->assertOk();
 
-        $this->actingAs($this->plainAdmin());
-        $this->assertFalse(UserResource::canViewAny());
-        $this->assertFalse(UserResource::canCreate());
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Administrateur Ajouté',
+                'email' => 'admin-ajoute@bcpad.test',
+                'role' => User::ROLE_SUPERADMIN,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['role']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Administrateur Ajouté',
+                'email' => 'admin-ajoute@bcpad.test',
+                'role' => User::ROLE_ADMIN,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin-ajoute@bcpad.test',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $this->assertDatabaseCount('users', 2);
+        $this->assertSame(1, User::query()->where('role', User::ROLE_SUPERADMIN)->count());
+    }
+
+    public function test_there_is_never_more_than_one_super_admin_and_it_cannot_be_demoted_or_deleted(): void
+    {
+        $superAdmin = $this->superAdmin();
+
+        try {
+            User::factory()->superAdmin()->create();
+            $this->fail('Un second super administrateur ne devrait pas pouvoir être créé.');
+        } catch (ValidationException) {
+            // Attendu.
+        }
+
+        try {
+            $superAdmin->update(['role' => User::ROLE_ADMIN]);
+            $this->fail('Le super administrateur ne devrait pas pouvoir être rétrogradé.');
+        } catch (ValidationException) {
+            // Attendu.
+        }
+
+        try {
+            $superAdmin->delete();
+            $this->fail('Le super administrateur ne devrait pas pouvoir être supprimé.');
+        } catch (ValidationException) {
+            // Attendu.
+        }
+
+        $this->assertSame(User::ROLE_SUPERADMIN, $superAdmin->fresh()->role);
     }
 
     public function test_moderator_can_delete_posts_and_messages_from_the_admin(): void

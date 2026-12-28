@@ -46,7 +46,6 @@ class Dashboard extends BaseDashboard
     {
         $user = auth()->user();
         $isAdmin = $user?->isAdmin() ?? false;
-        $isSuperAdmin = $user?->isSuperAdmin() ?? false;
 
         $published = Post::query()->published()->count();
         $drafts = Post::query()->where('published', false)->count();
@@ -71,7 +70,7 @@ class Dashboard extends BaseDashboard
             ],
         ];
 
-        if ($isSuperAdmin) {
+        if ($isAdmin) {
             $users = User::query()->count();
             $admins = User::query()->whereIn('role', [User::ROLE_SUPERADMIN, User::ROLE_ADMIN])->count();
             $moderators = User::query()->where('role', User::ROLE_MODO)->count();
@@ -136,13 +135,12 @@ class Dashboard extends BaseDashboard
         return [
             'user' => $user,
             'isAdmin' => $isAdmin,
-            'isSuperAdmin' => $isSuperAdmin,
             'showTwoFactorSuggestion' => $user !== null && blank($user->getAppAuthenticationSecret()),
             'profileUrl' => EditProfile::getUrl(),
             'todayLabel' => Str::ucfirst(now()->locale('fr')->isoFormat('dddd D MMMM Y')),
             'stats' => $stats,
             'unread' => $unread,
-            'quickActions' => $this->quickActions($isAdmin, $isSuperAdmin, $unread),
+            'quickActions' => $this->quickActions($isAdmin, $unread),
             'recentPosts' => $recentPosts,
             'recentMessages' => $recentMessages,
             'recentActivities' => $recentActivities,
@@ -155,7 +153,7 @@ class Dashboard extends BaseDashboard
      *
      * @return array<int, array{label: string, url: string, icon: mixed, style: string, external: bool}>
      */
-    private function quickActions(bool $isAdmin, bool $isSuperAdmin, int $unread): array
+    private function quickActions(bool $isAdmin, int $unread): array
     {
         $actions = [
             [
@@ -174,7 +172,7 @@ class Dashboard extends BaseDashboard
             ],
         ];
 
-        if ($isSuperAdmin) {
+        if ($isAdmin) {
             $actions[] = [
                 'label' => 'Utilisateurs',
                 'url' => UserResource::getUrl('index'),
@@ -182,9 +180,6 @@ class Dashboard extends BaseDashboard
                 'style' => 'ghost',
                 'external' => false,
             ];
-        }
-
-        if ($isAdmin) {
             $actions[] = [
                 'label' => 'Réglages',
                 'url' => ManageSettings::getUrl(),

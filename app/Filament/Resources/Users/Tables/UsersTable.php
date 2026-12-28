@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -40,9 +41,10 @@ class UsersTable
             ])
             ->defaultSort('name')
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->visible(static fn (User $record): bool => UserResource::canEdit($record)),
                 DeleteAction::make()
-                    ->visible(static fn (User $record): bool => $record->getKey() !== auth()->id()),
+                    ->visible(static fn (User $record): bool => UserResource::canDelete($record)),
             ]);
     }
 }

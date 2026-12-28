@@ -29,13 +29,16 @@ class ImportLegacyContent extends Command
         DB::transaction(function () use ($legacy): void {
             $usersByEmail = [];
             $defaultAuthorId = null;
+            $superAdminId = null;
 
             foreach ($legacy->table('admins')->orderBy('id')->get() as $admin) {
                 $email = Str::lower(trim((string) $admin->email));
 
                 $user = User::query()->firstOrNew(['email' => $email]);
                 $user->name = $this->decode((string) $admin->name);
-                $user->role = $admin->role === User::ROLE_ADMIN ? User::ROLE_SUPERADMIN : User::ROLE_MODO;
+                $user->role = $admin->role === User::ROLE_ADMIN
+                    ? ($superAdminId === null ? User::ROLE_SUPERADMIN : User::ROLE_ADMIN)
+                    : User::ROLE_MODO;
 
                 if (! $user->exists || (string) $admin->password !== '') {
                     $user->password = (string) $admin->password !== ''
@@ -45,6 +48,10 @@ class ImportLegacyContent extends Command
 
                 $user->save();
                 $usersByEmail[$email] = $user->id;
+
+                if ($user->isSuperAdmin()) {
+                    $superAdminId = $user->id;
+                }
 
                 if ($user->isAdmin()) {
                     $defaultAuthorId ??= $user->id;

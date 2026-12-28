@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Pages;
 use App\Filament\Resources\Pages\CreateRecord;
 use App\Filament\Resources\Users\UserResource;
 use App\Mail\NewUserCredentials;
+use App\Models\User;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -26,6 +27,11 @@ class CreateUser extends CreateRecord
     {
         $this->generatedPassword = Str::password(14);
         $data['password'] = $this->generatedPassword;
+
+        // Jamais de nouveau super administrateur ; un administrateur ne crée que des modérateurs.
+        $data['role'] = auth()->user()?->isSuperAdmin() && ($data['role'] ?? null) === User::ROLE_ADMIN
+            ? User::ROLE_ADMIN
+            : User::ROLE_MODO;
 
         return $data;
     }
