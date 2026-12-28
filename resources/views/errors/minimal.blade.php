@@ -2,7 +2,6 @@
     $errorCode = $code ?? '500';
     $errorTitle = $title ?? 'Une erreur est survenue';
     $errorMessage = $message ?? "Le site rencontre un problème technique. Merci de réessayer dans quelques instants.";
-    $retry = $showRetry ?? true;
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -96,48 +95,11 @@
             letter-spacing: -.01em;
         }
         p {
-            margin: 0 auto 26px;
+            margin: 0 auto 0;
             max-width: 420px;
             color: #5B6579;
             font-size: 15.5px;
             line-height: 1.7;
-        }
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 46px;
-            padding: 0 24px;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            font-size: 15px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-        }
-        .btn-primary {
-            background: #F27420;
-            color: #ffffff;
-            box-shadow: 0 16px 30px -16px rgba(242, 116, 32, .95);
-        }
-        .btn-primary:hover { background: #D95F12; }
-        .btn-outline {
-            background: transparent;
-            border-color: #E5E9F2;
-            color: #021A47;
-        }
-        .btn-outline:hover {
-            border-color: #F27420;
-            color: #D95F12;
-            background: #FFF3EA;
         }
         .footer {
             margin: 26px 0 0;
@@ -148,27 +110,20 @@
         }
         @media (max-width: 480px) {
             .card { padding: 34px 22px 28px; border-radius: 18px; }
-            .actions .btn { width: 100%; }
         }
     </style>
 </head>
 <body>
     <main class="card" role="main">
-        <a class="logo" href="/" aria-label="BCPAD — Accueil">
+        <div class="logo">
             <img src="/assets/img/logo/CEC.jpg" alt="Logo BCPAD - CEC">
             <span>BCPAD<small>CEC · 23<sup>e</sup> communauté</small></span>
-        </a>
+        </div>
 
         <span class="code">Erreur {{ $errorCode }}</span>
         <h1>{{ $errorTitle }}</h1>
         <p>{{ $errorMessage }}</p>
 
-        <div class="actions">
-            @if ($retry)
-                <button type="button" class="btn btn-primary" onclick="window.location.reload()">Réessayer</button>
-            @endif
-            <a class="btn btn-outline" href="/">Retour à l’accueil</a>
-        </div>
 
         <p class="footer">Bureau de Coordination des Projets et d’Appui aux Actions de Développement</p>
     </main>

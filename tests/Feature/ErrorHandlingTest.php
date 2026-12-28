@@ -33,7 +33,8 @@ class ErrorHandlingTest extends TestCase
         $html = (string) $response->getContent();
         $this->assertStringContainsString('Service momentanément indisponible', $html);
         $this->assertStringContainsString('BCPAD', $html);
-        $this->assertStringContainsString('Réessayer', $html);
+        $this->assertStringNotContainsString('Réessayer', $html);
+        $this->assertStringNotContainsString('Retour à l’accueil', $html);
         $this->assertStringNotContainsString('SQLSTATE', $html);
         $this->assertStringNotContainsString('QueryException', $html);
         $this->assertStringNotContainsString('vendor/laravel', $html);
