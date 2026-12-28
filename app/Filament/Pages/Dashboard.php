@@ -123,7 +123,7 @@ class Dashboard extends BaseDashboard
             ->limit(4)
             ->get();
 
-        $recentActivities = $isAdmin
+        $recentActivities = $isSuperAdmin
             ? Activity::query()->with('user')->latest()->limit(5)->get()
             : collect();
 

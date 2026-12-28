@@ -271,7 +271,6 @@ class AdminPanelTest extends TestCase
             '/admin/videos',
             '/admin/messages',
             '/admin/reglages',
-            '/admin/activities',
             '/admin/users',
             '/admin/users/create',
             '/admin/users/'.$moderator->getKey().'/edit',
@@ -287,6 +286,7 @@ class AdminPanelTest extends TestCase
             ->assertDontSee($superAdmin->email);
 
         $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertNotFound();
+        $this->get('/admin/activities')->assertForbidden();
 
         // Un administrateur ne peut ni modifier ni supprimer un autre admin ni le super admin.
         $this->get('/admin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
@@ -325,7 +325,7 @@ class AdminPanelTest extends TestCase
         Livewire::test(Dashboard::class)
             ->assertOk()
             ->assertSee('Visites du site')
-            ->assertSee('Activité récente')
+            ->assertDontSee('Activité récente')
             ->assertSee('Utilisateurs')
             ->assertDontSee('Comptes utilisateurs')
             ->assertDontSee('Sécurité du backoffice');

@@ -40,7 +40,7 @@ class ActivityResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isSuperAdmin() ?? false;
     }
 
     public static function canViewAny(): bool

@@ -234,7 +234,7 @@
             </section>
         @endif
 
-        @if ($isAdmin)
+        @if ($isSuperAdmin)
             <section class="bcp-panel bcp-activity">
                 <header class="bcp-panel__head">
                     <div>
