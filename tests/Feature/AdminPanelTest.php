@@ -60,11 +60,20 @@ class AdminPanelTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
     }
 
-    private function admin(): User
+    private function superAdmin(): User
+    {
+        $admin = User::factory()->superAdmin()->create();
+
+        // Le 2FA est obligatoire pour les administrateurs : on simule un compte déjà configuré.
+        $admin->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+
+        return $admin;
+    }
+
+    private function plainAdmin(): User
     {
         $admin = User::factory()->admin()->create();
 
-        // Le 2FA est obligatoire pour tous les comptes du backoffice : on simule un compte déjà configuré.
         $admin->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
 
         return $admin;
@@ -86,7 +95,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_access_every_admin_page(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         foreach ([
             '/admin',
@@ -195,14 +204,14 @@ class AdminPanelTest extends TestCase
             ->assertHasNoFormErrors();
     }
 
-    public function test_admin_without_two_factor_is_invited_to_set_it_up(): void
+    public function test_admins_and_super_admins_without_two_factor_are_invited_to_set_it_up(): void
     {
-        $admin = User::factory()->admin()->create();
+        foreach ([User::factory()->admin()->create(), User::factory()->superAdmin()->create()] as $admin) {
+            $response = $this->actingAs($admin)->get('/admin');
 
-        $response = $this->actingAs($admin)->get('/admin');
-
-        $response->assertRedirect();
-        $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
+            $response->assertRedirect();
+            $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
+        }
     }
 
     public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
@@ -226,6 +235,74 @@ class AdminPanelTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertDontSee('Configurer dans mon profil');
+    }
+
+    public function test_administrator_can_manage_content_settings_and_activity_but_not_users(): void
+    {
+        $admin = $this->plainAdmin();
+        $this->actingAs($admin);
+
+        foreach ([
+            '/admin',
+            '/admin/posts',
+            '/admin/slides',
+            '/admin/members',
+            '/admin/partners',
+            '/admin/videos',
+            '/admin/messages',
+            '/admin/reglages',
+            '/admin/activities',
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        $this->get('/admin/users')->assertForbidden();
+        $this->get('/admin/users/create')->assertForbidden();
+
+        Livewire::test(Dashboard::class)
+            ->assertOk()
+            ->assertSee('Visites du site')
+            ->assertSee('Activité récente')
+            ->assertDontSee('Utilisateurs');
+    }
+
+    public function test_super_admin_is_the_only_role_allowed_to_manage_users(): void
+    {
+        $this->assertSame([
+            User::ROLE_SUPERADMIN => 'Super administrateur',
+            User::ROLE_ADMIN => 'Administrateur',
+            User::ROLE_MODO => 'Modérateur',
+        ], User::roleOptions());
+
+        $superAdmin = $this->superAdmin();
+        $this->actingAs($superAdmin);
+
+        $this->assertTrue(UserResource::canViewAny());
+        $this->assertTrue(UserResource::canCreate());
+        $this->assertFalse(UserResource::canDelete($superAdmin));
+        $this->get('/admin/users')->assertOk();
+        $this->get('/admin/users/create')->assertOk();
+
+        $this->actingAs($this->plainAdmin());
+        $this->assertFalse(UserResource::canViewAny());
+        $this->assertFalse(UserResource::canCreate());
+    }
+
+    public function test_moderator_can_delete_posts_and_messages_from_the_admin(): void
+    {
+        $moderator = $this->moderator();
+        $post = Post::factory()->create();
+        $message = Message::factory()->create();
+
+        $this->actingAs($moderator);
+
+        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+            ->callAction(DeleteAction::class);
+        $this->assertDatabaseMissing('posts', ['id' => $post->getKey()]);
+
+        Livewire::test(ViewMessage::class, ['record' => $message->getKey()])
+            ->callAction(DeleteAction::class);
+        $this->assertDatabaseMissing('messages', ['id' => $message->getKey()]);
     }
 
     public function test_moderator_can_manage_all_content_but_not_users_or_administration(): void
@@ -306,7 +383,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_create_a_post_with_a_cover_image(): void
     {
         Storage::fake('uploads');
-        $admin = $this->admin();
+        $admin = $this->superAdmin();
         $this->actingAs($admin);
 
         Livewire::test(CreatePost::class)
@@ -352,7 +429,7 @@ class AdminPanelTest extends TestCase
 
     public function test_content_can_be_deleted_by_moderators_and_users_stay_admin_only(): void
     {
-        $admin = $this->admin();
+        $admin = $this->superAdmin();
         $moderator = $this->moderator();
         $post = Post::factory()->create();
 
@@ -370,7 +447,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_create_a_user_with_a_generated_password_sent_by_email_and_shown_once(): void
     {
         Mail::fake();
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         $component = Livewire::test(CreateUser::class)
             ->fillForm([
@@ -403,7 +480,7 @@ class AdminPanelTest extends TestCase
 
     public function test_user_password_can_only_be_changed_on_edit_with_at_least_eight_characters(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
         $user = User::factory()->create(['role' => User::ROLE_MODO]);
 
         Livewire::test(EditUser::class, ['record' => $user->getKey()])
@@ -422,7 +499,7 @@ class AdminPanelTest extends TestCase
     public function test_article_author_is_the_connected_user_and_is_displayed_on_the_site(): void
     {
         Storage::fake('uploads');
-        $admin = $this->admin();
+        $admin = $this->superAdmin();
         $moderator = $this->moderator();
         $this->actingAs($admin);
 
@@ -457,7 +534,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_update_the_contact_recipient_email(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageSettings::class)
             ->fillForm(['contact_email' => 'contact@bcpad.test'])
@@ -470,7 +547,7 @@ class AdminPanelTest extends TestCase
 
     public function test_settings_page_requires_a_valid_email(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageSettings::class)
             ->fillForm(['contact_email' => 'pas-un-email'])
@@ -480,7 +557,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_update_header_contact_information_and_site_displays_it(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageSettings::class)
             ->fillForm([
@@ -505,7 +582,7 @@ class AdminPanelTest extends TestCase
 
     public function test_dashboard_displays_stats_visits_and_activity(): void
     {
-        $admin = $this->admin();
+        $admin = $this->superAdmin();
         $this->actingAs($admin);
 
         Livewire::test(Dashboard::class)
@@ -519,7 +596,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_layout_exposes_dark_mode_switch_and_profile_page_keeps_sidebar_without_sidebar_profile_item(): void
     {
-        $admin = $this->admin();
+        $admin = $this->superAdmin();
         $this->actingAs($admin);
 
         $this->get('/admin')
@@ -554,7 +631,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_create_a_home_slide(): void
     {
         Storage::fake('uploads');
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(CreateSlide::class)
             ->fillForm([
@@ -582,7 +659,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_update_contact_page_information_and_contact_page_displays_it(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(ManageSettings::class)
             ->fillForm([
@@ -616,7 +693,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_create_a_team_member_with_a_photo(): void
     {
         Storage::fake('uploads');
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(CreateMember::class)
             ->fillForm([
@@ -645,7 +722,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_update_and_delete_a_team_member(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
         $member = Member::factory()->create(['name' => 'Ancien Nom', 'role' => 'Ancienne fonction']);
 
         Livewire::test(EditMember::class, ['record' => $member->getKey()])
@@ -689,7 +766,7 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_create_update_and_delete_a_partner(): void
     {
         Storage::fake('uploads');
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(CreatePartner::class)
             ->fillForm([
@@ -744,7 +821,7 @@ class AdminPanelTest extends TestCase
 
     public function test_opening_a_message_marks_it_as_read_and_logs_it(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
         $message = Message::factory()->create();
 
         $this->assertTrue($message->isUnread());
@@ -758,7 +835,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_add_a_video(): void
     {
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
 
         Livewire::test(CreateVideo::class)
             ->fillForm([
@@ -779,7 +856,7 @@ class AdminPanelTest extends TestCase
 
         $this->assertDatabaseCount('activities', 0);
 
-        $this->actingAs($this->admin());
+        $this->actingAs($this->superAdmin());
         Post::factory()->create(['title' => 'Article rédigé dans l\'admin', 'user_id' => auth()->id()]);
 
         $this->assertSame('post.created', Activity::query()->sole()->action);

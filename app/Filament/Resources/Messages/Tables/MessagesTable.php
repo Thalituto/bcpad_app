@@ -45,8 +45,7 @@ class MessagesTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                DeleteAction::make()
-                    ->visible(static fn (): bool => auth()->user()?->isAdmin() ?? false),
+                DeleteAction::make(),
             ]);
     }
 }

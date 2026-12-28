@@ -21,8 +21,7 @@ class ViewMessage extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()
-                ->visible(static fn (): bool => auth()->user()?->isAdmin() ?? false),
+            DeleteAction::make(),
         ];
     }
 }

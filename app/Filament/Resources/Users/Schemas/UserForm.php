@@ -36,7 +36,7 @@ class UserForm
                             ->required()
                             ->default(User::ROLE_MODO)
                             ->disabled(static fn (?User $record): bool => $record?->getKey() === auth()->id())
-                            ->helperText('Un administrateur gère tout ; un modérateur rédige et modifie les articles et consulte les messages.'),
+                            ->helperText('Super administrateur : tout, y compris les utilisateurs. Administrateur : contenu, réglages et journal d’activité. Modérateur : contenu du site uniquement.'),
                         TextInput::make('password')
                             ->label('Nouveau mot de passe')
                             ->password()

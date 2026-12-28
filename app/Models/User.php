@@ -25,6 +25,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /** @use HasFactory<UserFactory> */
     use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
+    public const ROLE_SUPERADMIN = 'superadmin';
+
     public const ROLE_ADMIN = 'admin';
 
     public const ROLE_MODO = 'modo';
@@ -43,11 +45,19 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * Determine whether the user is an administrator.
+     * Determine whether the user is a super administrator (full access, including users).
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
+    /**
+     * Determine whether the user has administrator privileges (administrator or super administrator).
      */
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return in_array($this->role, [self::ROLE_SUPERADMIN, self::ROLE_ADMIN], true);
     }
 
     /**
@@ -74,6 +84,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public static function roleOptions(): array
     {
         return [
+            self::ROLE_SUPERADMIN => 'Super administrateur',
             self::ROLE_ADMIN => 'Administrateur',
             self::ROLE_MODO => 'Modérateur',
         ];
@@ -85,6 +96,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function canAccessPanel(Panel $panel): bool
     {
         return $panel->getId() === 'admin'
-            && in_array($this->role, [self::ROLE_ADMIN, self::ROLE_MODO], true);
+            && in_array($this->role, [self::ROLE_SUPERADMIN, self::ROLE_ADMIN, self::ROLE_MODO], true);
     }
 }

@@ -23,7 +23,7 @@ class ImportLegacyContent extends Command
 
         if ($this->option('fresh')) {
             DB::table('posts')->delete();
-            DB::table('users')->whereIn('role', [User::ROLE_ADMIN, User::ROLE_MODO])->delete();
+            DB::table('users')->whereIn('role', [User::ROLE_SUPERADMIN, User::ROLE_ADMIN, User::ROLE_MODO])->delete();
         }
 
         DB::transaction(function () use ($legacy): void {
@@ -35,7 +35,7 @@ class ImportLegacyContent extends Command
 
                 $user = User::query()->firstOrNew(['email' => $email]);
                 $user->name = $this->decode((string) $admin->name);
-                $user->role = $admin->role === User::ROLE_ADMIN ? User::ROLE_ADMIN : User::ROLE_MODO;
+                $user->role = $admin->role === User::ROLE_ADMIN ? User::ROLE_SUPERADMIN : User::ROLE_MODO;
 
                 if (! $user->exists || (string) $admin->password !== '') {
                     $user->password = (string) $admin->password !== ''
@@ -46,7 +46,7 @@ class ImportLegacyContent extends Command
                 $user->save();
                 $usersByEmail[$email] = $user->id;
 
-                if ($user->role === User::ROLE_ADMIN) {
+                if ($user->isAdmin()) {
                     $defaultAuthorId ??= $user->id;
                 }
             }

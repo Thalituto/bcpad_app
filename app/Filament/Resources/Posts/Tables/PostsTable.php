@@ -62,13 +62,11 @@ class PostsTable
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make()
-                    ->visible(static fn (): bool => auth()->user()?->isAdmin() ?? false),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make()
-                        ->visible(static fn (): bool => auth()->user()?->isAdmin() ?? false),
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
