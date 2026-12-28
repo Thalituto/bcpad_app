@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\EnsureAdminHasMultiFactorAuthentication;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -29,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->profile(isSimple: false)
             ->brandName('BCPAD')
             ->brandLogo(asset('assets/img/logo/CEC.jpg'))

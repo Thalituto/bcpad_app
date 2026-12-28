@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Members\Pages\CreateMember;
@@ -97,6 +98,30 @@ class AdminPanelTest extends TestCase
         ] as $url) {
             $this->get($url)->assertOk();
         }
+    }
+
+    public function test_failed_login_shows_a_neutral_message(): void
+    {
+        User::factory()->create([
+            'email' => 'compte@bcpad.test',
+            'password' => 'bon-mot-de-passe',
+        ]);
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => 'compte@bcpad.test',
+                'password' => 'mauvais-mot-de-passe',
+            ])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email' => 'Adresse e-mail ou mot de passe incorrect.']);
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => 'inconnu@bcpad.test',
+                'password' => 'mauvais-mot-de-passe',
+            ])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email' => 'Adresse e-mail ou mot de passe incorrect.']);
     }
 
     public function test_admin_without_two_factor_is_invited_to_set_it_up(): void
