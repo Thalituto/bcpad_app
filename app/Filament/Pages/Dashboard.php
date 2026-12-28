@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Models\Video;
 use App\Services\VisitCounter;
+use Filament\Auth\Pages\EditProfile;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
@@ -146,6 +147,8 @@ class Dashboard extends BaseDashboard
         return [
             'user' => $user,
             'isAdmin' => $isAdmin,
+            'showTwoFactorSuggestion' => $user !== null && blank($user->getAppAuthenticationSecret()),
+            'profileUrl' => EditProfile::getUrl(),
             'todayLabel' => Str::ucfirst(now()->locale('fr')->isoFormat('dddd D MMMM Y')),
             'stats' => $stats,
             'unread' => $unread,

@@ -21,6 +21,19 @@
             </div>
         </section>
 
+        @if ($showTwoFactorSuggestion)
+            <section class="bcp-2fa" aria-label="Suggestion de sécurité">
+                <span class="bcp-2fa__icon">
+                    <x-filament::icon :icon="\Filament\Support\Icons\Heroicon::OutlinedShieldCheck" />
+                </span>
+                <div class="bcp-2fa__text">
+                    <strong>Recommandation de sécurité : activez la double authentification (2FA)</strong>
+                    <p>Pour mieux protéger votre compte, nous vous recommandons d’activer la double authentification avec une application d’authentification (Google Authenticator, Authy, 1Password…).</p>
+                </div>
+                <a href="{{ $profileUrl }}" class="bcp-2fa__link">Configurer dans mon profil</a>
+            </section>
+        @endif
+
         <section class="bcp-stats" aria-label="Statistiques">
             @foreach ($stats as $stat)
                 <a href="{{ $stat['url'] }}" class="bcp-stat bcp-stat--{{ $stat['tone'] }}">

@@ -109,6 +109,29 @@ class AdminPanelTest extends TestCase
         $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
     }
 
+    public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
+    {
+        $moderator = User::factory()->create(['role' => User::ROLE_MODO]);
+
+        $this->actingAs($moderator)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('activez la double authentification (2FA)')
+            ->assertSee('Configurer dans mon profil');
+
+        $this->get('/admin/posts')->assertOk();
+        $this->get('/admin/messages')->assertOk();
+        $this->get('/admin/profile')->assertOk();
+    }
+
+    public function test_moderator_with_two_factor_does_not_see_the_suggestion(): void
+    {
+        $this->actingAs($this->moderator())
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee('Configurer dans mon profil');
+    }
+
     public function test_moderator_can_access_content_but_not_administration(): void
     {
         $this->actingAs($this->moderator());

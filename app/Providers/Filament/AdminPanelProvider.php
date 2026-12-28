@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\EnsureAdminHasMultiFactorAuthentication;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -48,6 +49,7 @@ class AdminPanelProvider extends PanelProvider
                 ],
                 isRequired: true,
             )
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnsureAdminHasMultiFactorAuthentication::class)
             ->navigationGroups([
                 NavigationGroup::make('Site public'),
                 NavigationGroup::make('Publications'),

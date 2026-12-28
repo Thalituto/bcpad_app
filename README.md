@@ -59,7 +59,7 @@ Toutes les anciennes URLs `index.php?page=xxx` (et `index.php?page=post&id=xx`, 
 
 ## Backoffice (`/admin`)
 
-Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire** pour tous les comptes du backoffice : à la première connexion, l'utilisateur scanne le QR code avec une application d'authentification (Google Authenticator, Authy, 1Password…) et conserve ses codes de récupération. La page Profil permet de gérer le 2FA et le mot de passe.
+Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire pour les administrateurs** : à la première connexion, l'administrateur scanne le QR code avec une application d'authentification (Google Authenticator, Authy, 1Password…) et conserve ses codes de récupération. Pour les **modérateurs**, elle est seulement **recommandée** : ils peuvent se connecter sans l'avoir activée et voient sur le tableau de bord un encart « Recommandation de sécurité » avec un lien vers leur profil pour la configurer. La page Profil permet de gérer le 2FA et le mot de passe.
 
 | Ressource | Administrateur | Modérateur |
 |---|---|---|
