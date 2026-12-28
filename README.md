@@ -156,20 +156,16 @@ vendor/bin/pint --format agent
 - Le formulaire de contact est protégé par CSRF, pot de miel, limitation à 5 envois/minute par IP et validation serveur.
 - Les pages orphelines `services`, `activites` et `realisation` (non liées dans le menu) sont restées telles quelles pour le moment.
 
-## Pipeline GitHub Actions (CI / déploiement)
+## Pipeline GitHub Actions (CI) et déploiement sur le serveur
 
-- **Branches** : `dev` pour le développement, `main` pour la production. Les deux branches sont testées par la CI (PHPUnit + Pint sur PHP 8.4) à chaque push et pull request.
-- **Déploiement automatique** : un push (ou merge) sur `main` — ou un lancement manuel du workflow depuis l'onglet Actions sur `main` — déclenche le job `deploy` **après succès des tests**, uniquement si la variable GitHub `DEPLOY_ENABLED` vaut `true` (Settings → Secrets and variables → Actions → Variables).
-- **Secrets GitHub à créer** (Settings → Secrets and variables → Actions → Secrets) :
-  - `SSH_HOST` : hôte SSH o2switch (ex. `bcpad-ongd.org` ou l'adresse fournie par o2switch) ;
-  - `SSH_USER` : utilisateur cPanel/SSH ;
-  - `SSH_PORT` : port SSH (facultatif, `22` par défaut) ;
-  - `SSH_PRIVATE_KEY` : clé privée SSH de déploiement (la clé publique correspondante est ajoutée dans `~/.ssh/authorized_keys` sur le serveur) ;
-  - `DEPLOY_PATH` : chemin du dépôt Laravel sur le serveur (ex. `/home/kine2562/bcpad_app`) ;
-  - `PHP_BIN` : binaire PHP 8.4 à utiliser en CLI (facultatif, `php` par défaut — ex. `/opt/cpanel/ea-php84/root/usr/bin/php`) ;
-  - `COMPOSER_BIN` : binaire Composer (facultatif, `composer` par défaut).
-- **Ce que fait le déploiement** : `git fetch` + `git reset --hard origin/main` dans `DEPLOY_PATH`, mode maintenance (`php artisan down --render=errors.503`), `composer install --no-dev`, `php artisan migrate --force`, `php artisan filament:assets`, `php artisan optimize`, puis `php artisan up` (le `up` est aussi appelé en cas d'échec). Le `.env` du serveur n'est jamais écrasé (ignoré par Git).
-- **Premier déploiement** : cloner le dépôt sur le serveur, créer le `.env`, lancer `composer install`, `php artisan migrate --force`, `php artisan bcpad:import-legacy --fresh`, les seeders (`SlideSeeder`, `TeamMemberSeeder`, `PartnerSeeder`, `VideoSeeder`, `GallerySeeder`), `php artisan filament:assets`, puis pointer la racine web du domaine vers `bcpad_app/public`. Ensuite activer `DEPLOY_ENABLED=true` pour laisser la pipeline prendre le relais.
+- **Branches** : `dev` pour le développement, `main` pour la production. La CI GitHub Actions (`.github/workflows/ci.yml`) lance PHPUnit et Pint sur PHP 8.4 à chaque push et pull request sur `dev` et `main`.
+- **Déploiement (sans SSH entrant)** : o2switch n'autorise pas les connexions SSH externes, donc le déploiement se fait **sur le serveur**, depuis `main`, avec le script `deploy.sh` :
+  - manuellement depuis **cPanel → Terminal** : `cd ~/bcpad_app && ./deploy.sh` ;
+  - ou automatiquement via une **tâche cron cPanel** (ex. toutes les 10 minutes) exécutant `cd /home/<utilisateur>/bcpad_app && ./deploy.sh >> storage/logs/deploy.log 2>&1`.
+- **Ce que fait `deploy.sh`** : `git fetch` + `git reset --hard origin/main`, mode maintenance (`errors.503`, remis en ligne automatiquement même en cas d'échec), `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan filament:assets`, `php artisan optimize`, puis `php artisan up`. Le `.env` et `storage/` du serveur ne sont jamais touchés.
+- **Accès Git du serveur à GitHub** : créer une **clé de déploiement** dans cPanel Terminal (`ssh-keygen -t ed25519 -C "bcpad-server" -f ~/.ssh/bcpad_github -N ""`), ajouter `~/.ssh/bcpad_github.pub` dans GitHub → dépôt → Settings → **Deploy keys** (lecture seule), puis déclarer la clé pour GitHub dans `~/.ssh/config` (`Host github.com`, `IdentityFile ~/.ssh/bcpad_github`) et ajouter `github.com` dans `~/.ssh/known_hosts` (`ssh-keyscan github.com`). Le dépôt est ensuite cloné dans `/home/<utilisateur>/bcpad_app`.
+- **PHP en CLI** : `deploy.sh` cherche automatiquement un binaire PHP ≥ 8.3 (EasyApache `ea-php84`, etc.) ; sinon préciser `PHP_BIN=/chemin/vers/php84 ./deploy.sh`.
+- **Premier déploiement** : cloner le dépôt, créer le `.env` (jamais dans Git), `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy --fresh`, les seeders (`SlideSeeder`, `TeamMemberSeeder`, `PartnerSeeder`, `VideoSeeder`, `GallerySeeder`), `php artisan filament:assets`, puis pointer la racine web de `bcpad-ongd.org` vers `bcpad_app/public`. La tâche cron peut ensuite prendre le relais pour les mises à jour de `main`.
 
 ## Déploiement o2switch (à venir)
 
