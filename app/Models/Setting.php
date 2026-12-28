@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 #[Fillable(['key', 'value'])]
 class Setting extends Model
@@ -14,10 +15,15 @@ class Setting extends Model
      */
     public static function get(string $key, ?string $default = null): ?string
     {
-        return Cache::rememberForever(
-            "settings.{$key}",
-            static fn (): ?string => static::query()->where('key', $key)->value('value') ?? $default,
-        );
+        try {
+            return Cache::rememberForever(
+                "settings.{$key}",
+                static fn (): ?string => static::query()->where('key', $key)->value('value') ?? $default,
+            );
+        } catch (Throwable) {
+            // Base de données indisponible : on retombe sur la valeur par défaut.
+            return $default;
+        }
     }
 
     /**

@@ -36,7 +36,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `public/assets`, `public/assetsgallery`, `public/img` | Ressources du site (mêmes URLs qu'avant) ; `assets/css/modern.css` et `assets/js/modern.js` portent le design moderne (en-tête, héros, accueil, actualités, article, galeries) |
 | `public/img/posts/` | Images des articles (upload du backoffice) |
 | `legacy/` | Ancien site PHP natif et anciens backoffs (`bcpadmin`, `adminbcall`), conservés pour référence uniquement — **ne pas exécuter en production** |
-| `tests/Feature/` | 85 tests : pages publiques, blog, redirections, contact, galeries, pages de contenu, backoffice |
+| `tests/Feature/` | 89 tests : pages publiques, blog, redirections, contact, galeries, pages de contenu, backoffice |
 
 ## URLs publiques
 
@@ -119,6 +119,7 @@ vendor/bin/pint --format agent
   - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
   - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (trombinoscope paginé — 3 lignes de 4 par page avec bouton « Suivant » — alimenté par l'admin).
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
+- **Pages d'erreur** : pages autonomes aux couleurs du BCPAD (`errors/500`, `errors/503`, `errors/404`), sans dépendance à la base de données ni au layout. En cas de base de données injoignable, le visiteur voit une page « Service momentanément indisponible » (HTTP 503) — jamais la trace technique, même si `APP_DEBUG` est activé. En production, garder `APP_ENV=production` et `APP_DEBUG=false` (valeurs par défaut de `.env.example`).
 - **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
 
 ## Notes de migration
