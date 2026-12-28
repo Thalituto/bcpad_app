@@ -47,7 +47,10 @@ Route::middleware(['throttle:public-site', TrackVisit::class])->group(function (
     Route::get('/index.php', [LegacyRedirectController::class, 'handle'])->name('legacy.redirect');
 
     Route::get('/actualites', [PostController::class, 'index'])->name('actualites.index');
-    Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
+    Route::get('/actualites/{id}', [PostController::class, 'legacyRedirect'])->whereNumber('id')->name('actualites.legacy');
+    Route::get('/actualites/{post}', [PostController::class, 'show'])
+        ->where('post', '[a-z0-9]+(?:-[a-z0-9]+)*')
+        ->name('actualites.show');
 
     Route::get('/personnel', [TeamController::class, 'index'])->name('pages.personelbcpad');
     Route::get('/galerie', [GalleryController::class, 'index'])->name('pages.gallerybcpad');

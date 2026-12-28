@@ -94,7 +94,12 @@
                         </div>
                         <!-- Mobile Menu -->
                         <div class="col-12">
-                            <div class="mobile_menu d-block d-lg-none"></div>
+                            <div class="mobile_menu d-block d-lg-none">
+                                <div class="m-nav-overlay" data-nav-overlay aria-hidden="true"></div>
+                                <button type="button" class="m-nav-close" data-nav-close aria-label="Fermer le menu">
+                                    <i class="ti-close" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

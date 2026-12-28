@@ -367,8 +367,64 @@
         });
     }
 
+    function initMobileNavDrawer() {
+        var toggle = document.querySelector('.slicknav_btn');
+        var overlay = document.querySelector('[data-nav-overlay]');
+        var closeButton = document.querySelector('[data-nav-close]');
+
+        if (!toggle) {
+            return;
+        }
+
+        function isOpen() {
+            return toggle.classList.contains('slicknav_open');
+        }
+
+        function sync() {
+            document.body.classList.toggle('m-nav-open', isOpen());
+            if (overlay) {
+                overlay.setAttribute('aria-hidden', isOpen() ? 'false' : 'true');
+            }
+        }
+
+        function close() {
+            if (isOpen()) {
+                toggle.click();
+            }
+            sync();
+        }
+
+        // Le plugin slicknav bascule la classe .slicknav_open sur le bouton au clic.
+        toggle.addEventListener('click', function () {
+            window.setTimeout(sync, 0);
+        });
+
+        if (overlay) {
+            overlay.addEventListener('click', close);
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener('click', close);
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && isOpen()) {
+                close();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 992 && isOpen()) {
+                close();
+            }
+        });
+
+        sync();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initVideoCards();
+        initMobileNavDrawer();
 
         document.querySelectorAll('[data-slider]').forEach(initHeroSlider);
 

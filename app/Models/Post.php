@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['title', 'content', 'image', 'user_id', 'writer_email', 'published', 'published_at'])]
+#[Fillable(['title', 'slug', 'content', 'image', 'user_id', 'writer_email', 'published', 'published_at'])]
 #[ObservedBy([PostObserver::class])]
 class Post extends Model
 {
@@ -24,6 +24,51 @@ class Post extends Model
      * Balises HTML autorisées dans le contenu des articles.
      */
     private const ALLOWED_HTML_TAGS = '<p><br><strong><b><em><i><u><s><a><ul><ol><li><h2><h3><h4><blockquote><code><pre><hr><table><thead><tbody><tr><th><td><img><span><figure><figcaption>';
+
+    /**
+     * Génère un slug unique (jamais uniquement numérique) à partir du titre.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Post $post): void {
+            if (blank($post->slug)) {
+                $post->slug = $post->generateUniqueSlug();
+            }
+        });
+    }
+
+    /**
+     * Clé de route publique : le slug plutôt que l'identifiant technique.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * Génère un slug unique à partir du titre de l'article.
+     */
+    private function generateUniqueSlug(): string
+    {
+        $base = Str::slug((string) $this->title) ?: 'article';
+
+        if (is_numeric($base)) {
+            $base = 'article-'.$base;
+        }
+
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($this->exists, static fn ($query) => $query->whereKeyNot($this->getKey()))
+            ->exists()) {
+            $slug = $base.'-'.$suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
 
     /**
      * Get the attributes that should be cast.

@@ -4080,3 +4080,211 @@ a.m-partner:hover {
         animation: none !important;
     }
 }
+
+/* --------------------------------------------------------------------------
+   En-tête mobile / tablette : logo et burger sur la même ligne,
+   menu en tiroir qui s'ouvre de la droite vers la gauche
+   -------------------------------------------------------------------------- */
+
+.m-nav-overlay,
+.m-nav-close {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .main-header .header-bottom .container {
+        position: relative;
+    }
+
+    .main-header .header-bottom .row {
+        align-items: center;
+    }
+
+    /* Les colonnes desktop (menu principal et bouton) n'encombrent pas la ligne mobile. */
+    .main-header .header-bottom .row > div:nth-child(2),
+    .main-header .header-bottom .row > div:nth-child(3) {
+        display: none !important;
+    }
+
+    .main-header .header-bottom .row > .col-12 {
+        position: absolute !important;
+        inset: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .mobile_menu {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        pointer-events: none;
+        z-index: 99;
+    }
+
+    .mobile_menu .slicknav_menu {
+        position: static;
+        margin: 0 !important;
+        pointer-events: none;
+    }
+
+    .mobile_menu .slicknav_btn {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        margin: 0;
+        transform: translateY(-50%);
+        pointer-events: auto;
+        transition: opacity .2s ease;
+        z-index: 1001;
+    }
+
+    .mobile_menu .slicknav_btn.slicknav_open {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Tiroir coulissant depuis la droite */
+    .mobile_menu .slicknav_nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: auto;
+        display: block !important;
+        width: min(86vw, 360px);
+        max-height: 100dvh;
+        margin: 0 !important;
+        padding: 76px 16px 28px !important;
+        overflow-y: auto;
+        border: 0 !important;
+        border-radius: 22px 0 0 22px;
+        background: #ffffff !important;
+        box-shadow: -24px 0 60px rgba(2, 26, 71, .28) !important;
+        transform: translateX(105%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform .32s cubic-bezier(.22, .61, .36, 1), visibility .32s ease;
+        z-index: 1000;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile_menu .slicknav_btn.slicknav_open + .slicknav_nav {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mobile_menu .slicknav_nav li {
+        margin: 2px 0;
+    }
+
+    .mobile_menu .slicknav_nav a {
+        display: block;
+        padding: 11px 14px !important;
+        border-radius: 10px;
+        color: var(--m-ink) !important;
+        font-family: var(--m-font-body);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+        text-decoration: none !important;
+    }
+
+    .mobile_menu .slicknav_nav a:hover,
+    .mobile_menu .slicknav_nav a:focus-visible {
+        background: var(--m-orange-soft) !important;
+        color: var(--m-orange-dark) !important;
+    }
+
+    .mobile_menu .slicknav_nav .slicknav_row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0;
+        padding: 0;
+        border-radius: 10px;
+    }
+
+    .mobile_menu .slicknav_nav .slicknav_row > a {
+        flex: 1;
+    }
+
+    .mobile_menu .slicknav_nav .slicknav_arrow {
+        margin: 0 12px 0 0;
+        color: var(--m-orange);
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .mobile_menu .slicknav_nav ul.submenu {
+        margin: 4px 0 8px;
+        padding: 4px 6px;
+        border-radius: 12px;
+        background: #F7F9FC;
+    }
+
+    .mobile_menu .slicknav_nav ul.submenu a {
+        padding: 9px 12px !important;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* Voile derrière le tiroir */
+    .m-nav-overlay {
+        position: fixed;
+        inset: 0;
+        display: block;
+        background: rgba(2, 15, 42, .55);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .28s ease, visibility .28s ease;
+        z-index: 999;
+    }
+
+    body.m-nav-open .m-nav-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.m-nav-open {
+        overflow: hidden;
+    }
+
+    /* Bouton de fermeture dans le tiroir */
+    .m-nav-close {
+        position: fixed;
+        top: 18px;
+        right: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--m-line);
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--m-navy);
+        font-size: 16px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .2s ease, visibility .2s ease, background-color .2s ease, color .2s ease;
+        z-index: 1002;
+    }
+
+    .m-nav-close:hover,
+    .m-nav-close:focus-visible {
+        background: var(--m-orange-soft);
+        color: var(--m-orange-dark);
+    }
+
+    body.m-nav-open .m-nav-close {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}

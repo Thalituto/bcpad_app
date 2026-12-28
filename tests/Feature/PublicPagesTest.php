@@ -66,7 +66,7 @@ class PublicPagesTest extends TestCase
             'content' => "Première ligne\nSeconde ligne",
         ]);
 
-        $this->get("/actualites/{$post->id}")
+        $this->get("/actualites/{$post->slug}")
             ->assertOk()
             ->assertSee('Un titre publiable')
             ->assertSee('Jean Rédacteur')
@@ -80,7 +80,7 @@ class PublicPagesTest extends TestCase
     {
         $post = Post::factory()->create(['user_id' => null, 'title' => 'Sans auteur']);
 
-        $this->get("/actualites/{$post->id}")
+        $this->get("/actualites/{$post->slug}")
             ->assertOk()
             ->assertSee('Publié par')
             ->assertSee('BCPAD');
@@ -88,11 +88,42 @@ class PublicPagesTest extends TestCase
 
     public function test_draft_and_unknown_posts_return_404(): void
     {
-        $draft = Post::factory()->draft()->create();
+        $draft = Post::factory()->draft()->create(['title' => 'Brouillon secret']);
 
         $this->get("/actualites/{$draft->id}")->assertNotFound();
+        $this->get("/actualites/{$draft->slug}")->assertNotFound();
         $this->get('/actualites/999999')->assertNotFound();
+        $this->get('/actualites/article-qui-nexiste-pas')->assertNotFound();
+        $this->get('/actualites/Titre_Avec_Majuscules')->assertNotFound();
         $this->get('/page-qui-nexiste-pas')->assertNotFound();
+    }
+
+    public function test_legacy_numeric_post_url_redirects_permanently_to_slug(): void
+    {
+        $post = Post::factory()->create(['title' => 'Article avec un slug propre']);
+
+        $response = $this->get("/actualites/{$post->id}");
+
+        $response->assertStatus(301);
+        $this->assertSame(
+            '/actualites/'.$post->slug,
+            parse_url((string) $response->headers->get('Location'), PHP_URL_PATH),
+        );
+    }
+
+    public function test_post_slugs_are_unique_and_never_only_numeric(): void
+    {
+        $first = Post::factory()->create(['title' => 'Même titre']);
+        $second = Post::factory()->create(['title' => 'Même titre']);
+        $numeric = Post::factory()->create(['title' => '2025']);
+
+        $this->assertSame('meme-titre', $first->slug);
+        $this->assertSame('meme-titre-2', $second->slug);
+        $this->assertSame('article-2025', $numeric->slug);
+
+        $this->get('/actualites/meme-titre')->assertOk();
+        $this->get('/actualites/meme-titre-2')->assertOk();
+        $this->get('/actualites/article-2025')->assertOk();
     }
 
     /**

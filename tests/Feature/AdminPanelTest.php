@@ -419,7 +419,7 @@ class AdminPanelTest extends TestCase
 
         $this->actingAs($moderator);
 
-        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+        Livewire::test(EditPost::class, ['record' => $post->slug])
             ->callAction(DeleteAction::class);
         $this->assertDatabaseMissing('posts', ['id' => $post->getKey()]);
 
@@ -588,7 +588,7 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Nouvel article de test');
 
-        $this->get('/actualites/'.$post->id)
+        $this->get('/actualites/'.$post->slug)
             ->assertOk()
             ->assertSee('Un contenu <strong>riche</strong> pour le test.', false);
     }
@@ -602,7 +602,7 @@ class AdminPanelTest extends TestCase
         ]);
 
         $this->get('/actualites')->assertOk()->assertDontSee('Article programmé');
-        $this->get('/actualites/'.$scheduled->id)->assertNotFound();
+        $this->get('/actualites/'.$scheduled->slug)->assertNotFound();
     }
 
     public function test_content_can_be_deleted_by_moderators_and_users_stay_admin_only(): void
@@ -695,14 +695,14 @@ class AdminPanelTest extends TestCase
         $post = Post::query()->where('title', 'Article signé par son auteur')->sole();
         $this->assertSame($admin->id, $post->user_id);
 
-        $this->get('/actualites/'.$post->id)
+        $this->get('/actualites/'.$post->slug)
             ->assertOk()
             ->assertSee('Publié par')
             ->assertSee($admin->name);
 
         // Un autre utilisateur qui modifie l'article ne change pas l'auteur.
         $this->actingAs($moderator);
-        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+        Livewire::test(EditPost::class, ['record' => $post->slug])
             ->fillForm(['title' => 'Article signé par son auteur (modifié)'])
             ->call('save')
             ->assertHasNoFormErrors();
