@@ -39,12 +39,8 @@ class ContactController extends Controller
         try {
             Mail::to($recipient)->send(new NewContactMessage($message));
         } catch (Throwable $exception) {
+            // L'échec d'envoi est journalisé côté serveur, sans être montré au visiteur.
             report($exception);
-
-            return $redirect->with(
-                'contact_status',
-                "Votre message a bien été enregistré, mais la notification e-mail n'a pas pu être envoyée.",
-            );
         }
 
         return $redirect;

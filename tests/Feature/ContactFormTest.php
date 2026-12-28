@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use RuntimeException;
 use Tests\TestCase;
 
 class ContactFormTest extends TestCase
@@ -69,6 +70,27 @@ class ContactFormTest extends TestCase
         ])->assertSessionHas('contact_status');
 
         Mail::assertSent(NewContactMessage::class, fn (NewContactMessage $mail): bool => $mail->hasTo('admin@bcpad.test'));
+    }
+
+    public function test_mail_failure_is_hidden_from_the_visitor_and_the_message_is_still_saved(): void
+    {
+        Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('SMTP indisponible'));
+
+        $response = $this->post('/contact', [
+            'name' => 'Jean Visiteur',
+            'email' => 'jean@example.com',
+            'subject' => 'Question',
+            'message' => 'Bonjour, le message doit bien être enregistré.',
+        ]);
+
+        $response->assertRedirect(route('pages.contact').'#formulaire-contact');
+        $response->assertSessionHas(
+            'contact_status',
+            'Merci ! Votre message a bien été envoyé. Nous vous répondrons dans les plus brefs délais.',
+        );
+
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseHas('activities', ['action' => 'message.received']);
     }
 
     public function test_contact_form_validates_required_fields(): void
