@@ -31,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
+            ->passwordReset()
             ->profile(isSimple: false)
             ->brandName('BCPAD')
             ->brandLogo(asset('assets/img/logo/CEC.jpg'))

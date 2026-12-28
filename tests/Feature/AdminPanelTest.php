@@ -24,6 +24,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
 use App\Filament\Resources\Videos\VideoResource;
 use App\Mail\NewUserCredentials;
+use App\Mail\ResetUserPassword as ResetUserPasswordMail;
 use App\Models\Activity;
 use App\Models\Member;
 use App\Models\Message;
@@ -33,12 +34,17 @@ use App\Models\Setting;
 use App\Models\Slide;
 use App\Models\User;
 use App\Models\Video;
+use App\Notifications\ResetUserPassword;
 use Filament\Actions\DeleteAction;
+use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
+use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -127,6 +133,66 @@ class AdminPanelTest extends TestCase
             ])
             ->call('authenticate')
             ->assertHasFormErrors(['email' => 'Adresse e-mail ou mot de passe incorrect.']);
+    }
+
+    public function test_forgotten_password_page_is_accessible_from_login(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('Mot de passe oublié');
+
+        $this->get('/admin/password-reset/request')
+            ->assertOk();
+    }
+
+    public function test_password_reset_link_is_sent_immediately_with_a_branded_email(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create([
+            'name' => 'Compte Oublié',
+            'email' => 'oublie@bcpad.test',
+        ]);
+
+        Livewire::test(RequestPasswordReset::class)
+            ->fillForm(['email' => 'oublie@bcpad.test'])
+            ->call('request')
+            ->assertHasNoFormErrors();
+
+        Notification::assertSentTo($user, ResetUserPassword::class, function (ResetUserPassword $notification) use ($user): bool {
+            $this->assertStringContainsString('/admin/password-reset/reset?', $notification->url);
+
+            $mailable = $notification->toMail($user);
+            $this->assertInstanceOf(ResetUserPasswordMail::class, $mailable);
+            $this->assertSame($user->email, $mailable->to[0]['address'] ?? null);
+            $this->assertStringContainsString('/admin/password-reset/reset?', $mailable->render());
+
+            return true;
+        });
+    }
+
+    public function test_user_can_reset_their_password_from_the_admin_link(): void
+    {
+        $user = User::factory()->admin()->create(['password' => 'ancien-mot-de-passe']);
+        $token = Password::broker()->createToken($user);
+
+        Livewire::test(ResetPassword::class, ['email' => $user->email, 'token' => $token])
+            ->fillForm([
+                'password' => 'nouveau-mot-de-passe',
+                'passwordConfirmation' => 'nouveau-mot-de-passe',
+            ])
+            ->call('resetPassword')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(Hash::check('nouveau-mot-de-passe', $user->fresh()->password));
+        $this->assertFalse(Hash::check('ancien-mot-de-passe', $user->fresh()->password));
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $user->email,
+                'password' => 'nouveau-mot-de-passe',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors();
     }
 
     public function test_admin_without_two_factor_is_invited_to_set_it_up(): void
@@ -470,7 +536,7 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Ajouter un autre');
     }
 
-    public function test_moderator_dashboard_hides_administration_widgets(): void
+    public function test_moderator_dashboard_shows_visits_but_not_administration_widgets(): void
     {
         $moderator = $this->moderator();
         $this->actingAs($moderator);
@@ -479,8 +545,10 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Bonjour, '.$moderator->name)
             ->assertSee('Articles publiés')
-            ->assertDontSee('Visites du site')
-            ->assertDontSee('Activité récente');
+            ->assertSee('Visites du site')
+            ->assertSee('Comment c’est calculé')
+            ->assertDontSee('Activité récente')
+            ->assertDontSee('Utilisateurs');
     }
 
     public function test_admin_can_create_a_home_slide(): void

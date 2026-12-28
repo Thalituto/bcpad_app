@@ -114,7 +114,7 @@
             </section>
         </div>
 
-        @if ($isAdmin && $visits)
+        @if ($visits)
             <section class="bcp-panel bcp-visits" id="bcp-visites">
                 <header class="bcp-panel__head">
                     <div>

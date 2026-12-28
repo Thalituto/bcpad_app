@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\Partner;
 use App\Models\Setting;
+use App\Notifications\ResetUserPassword;
+use Filament\Auth\Notifications\ResetPassword as FilamentResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -17,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Notification de réinitialisation de mot de passe : e-mail BCPAD envoyé immédiatement
+        // (la notification Filament d'origine passe par la file d'attente).
+        $this->app->bind(FilamentResetPassword::class, ResetUserPassword::class);
     }
 
     /**

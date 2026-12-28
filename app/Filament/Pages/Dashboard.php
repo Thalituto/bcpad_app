@@ -74,8 +74,6 @@ class Dashboard extends BaseDashboard
             $users = User::query()->count();
             $admins = User::query()->where('role', User::ROLE_ADMIN)->count();
             $moderators = User::query()->where('role', User::ROLE_MODO)->count();
-            $visits = app(VisitCounter::class);
-
             $stats[] = [
                 'label' => 'Utilisateurs',
                 'value' => $users,
@@ -85,33 +83,25 @@ class Dashboard extends BaseDashboard
                 'url' => UserResource::getUrl('index'),
             ];
 
-            $stats[] = [
-                'label' => 'Visites',
-                'value' => $visits->current(),
-                'sub' => $visits->today().' aujourd’hui',
-                'icon' => Heroicon::OutlinedEye,
-                'tone' => 'navy',
-                'url' => '#bcp-visites',
-            ];
         } else {
-            $stats[] = [
-                'label' => 'Brouillons',
-                'value' => $drafts,
-                'sub' => 'À finaliser',
-                'icon' => Heroicon::OutlinedPencilSquare,
-                'tone' => 'blue',
-                'url' => PostResource::getUrl('index'),
-            ];
-
             $stats[] = [
                 'label' => 'Vidéos',
                 'value' => Video::query()->count(),
                 'sub' => 'En ligne sur le site',
                 'icon' => Heroicon::OutlinedVideoCamera,
-                'tone' => 'navy',
+                'tone' => 'blue',
                 'url' => route('pages.videos'),
             ];
         }
+
+        $stats[] = [
+            'label' => 'Visites',
+            'value' => app(VisitCounter::class)->current(),
+            'sub' => app(VisitCounter::class)->today().' aujourd’hui',
+            'icon' => Heroicon::OutlinedEye,
+            'tone' => 'navy',
+            'url' => '#bcp-visites',
+        ];
 
         $recentPosts = Post::query()
             ->with('writer')
@@ -129,22 +119,19 @@ class Dashboard extends BaseDashboard
             ? Activity::query()->with('user')->latest()->limit(5)->get()
             : collect();
 
-        $visitsData = null;
+        $visits = app(VisitCounter::class);
+        $lastDays = $visits->lastDays(7);
+        $max = max(1, max(array_column($lastDays, 'count') ?: [1]));
 
-        if ($isAdmin) {
-            $lastDays = $visits->lastDays(7);
-            $max = max(1, max(array_column($lastDays, 'count') ?: [1]));
-
-            $visitsData = [
-                'total' => $visits->current(),
-                'baseline' => $visits->baseline(),
-                'tracked' => $visits->tracked(),
-                'today' => $visits->today(),
-                'week' => array_sum(array_column($lastDays, 'count')),
-                'days' => $lastDays,
-                'max' => $max,
-            ];
-        }
+        $visitsData = [
+            'total' => $visits->current(),
+            'baseline' => $visits->baseline(),
+            'tracked' => $visits->tracked(),
+            'today' => $visits->today(),
+            'week' => array_sum(array_column($lastDays, 'count')),
+            'days' => $lastDays,
+            'max' => $max,
+        ];
 
         return [
             'user' => $user,
