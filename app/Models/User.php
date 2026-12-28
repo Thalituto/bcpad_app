@@ -27,7 +27,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public const ROLE_ADMIN = 'admin';
 
-    public const ROLE_EDITOR = 'editeur';
+    public const ROLE_MODO = 'modo';
 
     /**
      * Get the attributes that should be cast.
@@ -67,7 +67,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     {
         return [
             self::ROLE_ADMIN => 'Administrateur',
-            self::ROLE_EDITOR => 'Éditeur',
+            self::ROLE_MODO => 'Modérateur',
         ];
     }
 
@@ -77,6 +77,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function canAccessPanel(Panel $panel): bool
     {
         return $panel->getId() === 'admin'
-            && in_array($this->role, [self::ROLE_ADMIN, self::ROLE_EDITOR], true);
+            && in_array($this->role, [self::ROLE_ADMIN, self::ROLE_MODO], true);
     }
 }

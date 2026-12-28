@@ -34,9 +34,9 @@ class UserForm
                             ->label('Rôle')
                             ->options(User::roleOptions())
                             ->required()
-                            ->default(User::ROLE_EDITOR)
+                            ->default(User::ROLE_MODO)
                             ->disabled(static fn (?User $record): bool => $record?->getKey() === auth()->id())
-                            ->helperText('Un administrateur gère tout ; un éditeur rédige et modifie les articles et consulte les messages.'),
+                            ->helperText('Un administrateur gère tout ; un modérateur rédige et modifie les articles et consulte les messages.'),
                         TextInput::make('password')
                             ->label('Nouveau mot de passe')
                             ->password()

@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->profile()
+            ->profile(isSimple: false)
             ->brandName('BCPAD')
             ->brandLogo(asset('assets/img/logo/CEC.jpg'))
             ->brandLogoHeight('2.5rem')
@@ -48,7 +48,6 @@ class AdminPanelProvider extends PanelProvider
                 ],
                 isRequired: true,
             )
-            ->darkMode(false)
             ->navigationGroups([
                 NavigationGroup::make('Site public'),
                 NavigationGroup::make('Publications'),

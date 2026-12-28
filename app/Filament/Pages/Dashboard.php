@@ -70,13 +70,13 @@ class Dashboard extends BaseDashboard
         if ($isAdmin) {
             $users = User::query()->count();
             $admins = User::query()->where('role', User::ROLE_ADMIN)->count();
-            $editors = User::query()->where('role', User::ROLE_EDITOR)->count();
+            $moderators = User::query()->where('role', User::ROLE_MODO)->count();
             $visits = app(VisitCounter::class);
 
             $stats[] = [
                 'label' => 'Utilisateurs',
                 'value' => $users,
-                'sub' => $admins.' admin · '.$editors.' éditeur'.($editors > 1 ? 's' : ''),
+                'sub' => $admins.' admin · '.$moderators.' modérateur'.($moderators > 1 ? 's' : ''),
                 'icon' => Heroicon::OutlinedUsers,
                 'tone' => 'blue',
                 'url' => UserResource::getUrl('index'),

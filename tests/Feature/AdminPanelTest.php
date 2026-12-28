@@ -58,12 +58,12 @@ class AdminPanelTest extends TestCase
         return $admin;
     }
 
-    private function editor(): User
+    private function moderator(): User
     {
-        $editor = User::factory()->create(['role' => User::ROLE_EDITOR]);
-        $editor->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+        $moderator = User::factory()->create(['role' => User::ROLE_MODO]);
+        $moderator->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
 
-        return $editor;
+        return $moderator;
     }
 
     public function test_guests_are_redirected_to_the_login_page(): void
@@ -109,9 +109,9 @@ class AdminPanelTest extends TestCase
         $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
     }
 
-    public function test_editor_can_access_content_but_not_administration(): void
+    public function test_moderator_can_access_content_but_not_administration(): void
     {
-        $this->actingAs($this->editor());
+        $this->actingAs($this->moderator());
 
         $this->get('/admin')->assertOk();
         $this->get('/admin/posts')->assertOk();
@@ -177,15 +177,15 @@ class AdminPanelTest extends TestCase
     public function test_only_admins_can_delete_posts_and_users_cannot_delete_themselves(): void
     {
         $admin = $this->admin();
-        $editor = $this->editor();
+        $moderator = $this->moderator();
         $post = Post::factory()->create();
 
         $this->actingAs($admin);
         $this->assertTrue(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canDelete($admin));
-        $this->assertTrue(UserResource::canDelete($editor));
+        $this->assertTrue(UserResource::canDelete($moderator));
 
-        $this->actingAs($editor);
+        $this->actingAs($moderator);
         $this->assertFalse(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canViewAny());
     }
@@ -197,22 +197,22 @@ class AdminPanelTest extends TestCase
 
         $component = Livewire::test(CreateUser::class)
             ->fillForm([
-                'name' => 'Nouvel Éditeur',
-                'email' => 'editeur@bcpad.test',
-                'role' => User::ROLE_EDITOR,
+                'name' => 'Nouveau Modérateur',
+                'email' => 'moderateur@bcpad.test',
+                'role' => User::ROLE_MODO,
             ])
             ->call('create')
             ->assertHasNoFormErrors()
             ->assertNotified('Compte créé');
 
-        $user = User::query()->where('email', 'editeur@bcpad.test')->sole();
+        $user = User::query()->where('email', 'moderateur@bcpad.test')->sole();
 
-        $this->assertSame('Nouvel Éditeur', $user->name);
-        $this->assertSame(User::ROLE_EDITOR, $user->role);
+        $this->assertSame('Nouveau Modérateur', $user->name);
+        $this->assertSame(User::ROLE_MODO, $user->role);
         $this->assertDatabaseHas('activities', ['action' => 'user.created']);
 
         Mail::assertSent(NewUserCredentials::class, function (NewUserCredentials $mail) use ($user): bool {
-            return $mail->hasTo('editeur@bcpad.test')
+            return $mail->hasTo('moderateur@bcpad.test')
                 && $mail->user->is($user)
                 && strlen($mail->plainPassword) >= 12
                 && Hash::check($mail->plainPassword, $user->fresh()->password);
@@ -227,7 +227,7 @@ class AdminPanelTest extends TestCase
     public function test_user_password_can_only_be_changed_on_edit_with_at_least_eight_characters(): void
     {
         $this->actingAs($this->admin());
-        $user = User::factory()->create(['role' => User::ROLE_EDITOR]);
+        $user = User::factory()->create(['role' => User::ROLE_MODO]);
 
         Livewire::test(EditUser::class, ['record' => $user->getKey()])
             ->fillForm(['password' => '1234'])
@@ -246,7 +246,7 @@ class AdminPanelTest extends TestCase
     {
         Storage::fake('uploads');
         $admin = $this->admin();
-        $editor = $this->editor();
+        $moderator = $this->moderator();
         $this->actingAs($admin);
 
         Livewire::test(CreatePost::class)
@@ -269,7 +269,7 @@ class AdminPanelTest extends TestCase
             ->assertSee($admin->name);
 
         // Un autre utilisateur qui modifie l'article ne change pas l'auteur.
-        $this->actingAs($editor);
+        $this->actingAs($moderator);
         Livewire::test(EditPost::class, ['record' => $post->getKey()])
             ->fillForm(['title' => 'Article signé par son auteur (modifié)'])
             ->call('save')
@@ -340,14 +340,33 @@ class AdminPanelTest extends TestCase
             ->assertSee('Activité récente');
     }
 
-    public function test_editor_dashboard_hides_administration_widgets(): void
+    public function test_admin_layout_exposes_dark_mode_switch_and_profile_page_keeps_sidebar_without_sidebar_profile_item(): void
     {
-        $editor = $this->editor();
-        $this->actingAs($editor);
+        $admin = $this->admin();
+        $this->actingAs($admin);
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('fi-theme-switcher', false);
+
+        $this->get('/admin/profile')
+            ->assertOk()
+            ->assertSee('fi-sidebar', false);
+
+        $this->get('/admin/posts/create')
+            ->assertOk()
+            ->assertSee('Créer')
+            ->assertDontSee('Ajouter un autre');
+    }
+
+    public function test_moderator_dashboard_hides_administration_widgets(): void
+    {
+        $moderator = $this->moderator();
+        $this->actingAs($moderator);
 
         Livewire::test(Dashboard::class)
             ->assertOk()
-            ->assertSee('Bonjour, '.$editor->name)
+            ->assertSee('Bonjour, '.$moderator->name)
             ->assertSee('Articles publiés')
             ->assertDontSee('Visites du site')
             ->assertDontSee('Activité récente');
