@@ -42,18 +42,40 @@ if ! "$PHP_BIN" -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);';
     exit 1
 fi
 
-COMPOSER_PATH="$(command -v "$COMPOSER_BIN" || true)"
+COMPOSER_PATH=""
+
+if [ -x "$COMPOSER_BIN" ]; then
+    COMPOSER_PATH="$COMPOSER_BIN"
+elif command -v "$COMPOSER_BIN" >/dev/null 2>&1; then
+    COMPOSER_PATH="$(command -v "$COMPOSER_BIN")"
+else
+    for candidate in         /usr/local/bin/composer         /opt/cpanel/composer/bin/composer         /opt/alt/php84/usr/bin/composer; do
+        if [ -x "$candidate" ]; then
+            COMPOSER_PATH="$candidate"
+            break
+        fi
+    done
+fi
 
 if [ -z "$COMPOSER_PATH" ]; then
     echo "Erreur : Composer introuvable ($COMPOSER_BIN)." >&2
     exit 1
 fi
 
-echo "==> Déploiement de la branche $BRANCH dans $APP_DIR"
+echo "==> [$(date '+%Y-%m-%d %H:%M:%S')] Déploiement de la branche $BRANCH dans $APP_DIR"
 
 git fetch --prune origin
+REMOTE_REV="$(git rev-parse "origin/$BRANCH")"
+LAST_DEPLOY_FILE="$APP_DIR/storage/framework/last_deploy_commit"
+LAST_DEPLOY_REV="$(cat "$LAST_DEPLOY_FILE" 2>/dev/null || true)"
+
+if [ -z "${FORCE_DEPLOY:-}" ] && [ "$REMOTE_REV" = "$LAST_DEPLOY_REV" ]; then
+    echo "==> Déjà à jour ($REMOTE_REV), rien à déployer."
+    exit 0
+fi
+
 git checkout "$BRANCH"
-git reset --hard "origin/$BRANCH"
+git reset --hard "$REMOTE_REV"
 
 MAINTENANCE_ON=0
 cleanup() {
@@ -89,4 +111,8 @@ if [ "$MAINTENANCE_ON" -eq 1 ]; then
 fi
 
 trap - EXIT
-echo "==> Déploiement terminé"
+
+mkdir -p "$(dirname "$LAST_DEPLOY_FILE")"
+echo "$REMOTE_REV" > "$LAST_DEPLOY_FILE"
+
+echo "==> [$(date '+%Y-%m-%d %H:%M:%S')] Déploiement terminé ($REMOTE_REV)"

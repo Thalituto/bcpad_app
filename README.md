@@ -159,9 +159,9 @@ vendor/bin/pint --format agent
 ## Pipeline GitHub Actions (CI) et déploiement sur le serveur
 
 - **Branches** : `dev` pour le développement, `main` pour la production. La CI GitHub Actions (`.github/workflows/ci.yml`) lance PHPUnit et Pint sur PHP 8.4 à chaque push et pull request sur `dev` et `main`.
-- **Déploiement (sans SSH entrant)** : o2switch n'autorise pas les connexions SSH externes, donc le déploiement se fait **sur le serveur**, depuis `main`, avec le script `deploy.sh` :
-  - manuellement depuis **cPanel → Terminal** : `cd ~/bcpad_app && ./deploy.sh` ;
-  - ou automatiquement via une **tâche cron cPanel** (ex. toutes les 10 minutes) exécutant `cd /home/<utilisateur>/bcpad_app && ./deploy.sh >> storage/logs/deploy.log 2>&1`.
+- **Déploiement automatique (sans SSH entrant)** : o2switch n'autorise pas les connexions SSH externes, donc le serveur déploie `main` lui-même via le script `deploy.sh` :
+  - **cron cPanel** (recommandé) : créer une tâche `*/5 * * * *` (toutes les 5 minutes) avec la commande `cd /home2/kine2562/bcpad_app && ./deploy.sh >> storage/logs/deploy.log 2>&1` ; le script compare `origin/main` au dernier commit déployé (`storage/framework/last_deploy_commit`) et ne fait rien si rien n'a changé ;
+  - manuellement depuis **cPanel → Terminal** : `cd ~/bcpad_app && ./deploy.sh` (ajouter `FORCE_DEPLOY=1 ./deploy.sh` pour forcer même sans nouveau commit, par exemple après modification du `.env`).
 - **Ce que fait `deploy.sh`** : `git fetch` + `git reset --hard origin/main`, mode maintenance (`errors.503`, remis en ligne automatiquement même en cas d'échec), `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan filament:assets`, `php artisan optimize`, puis `php artisan up`. Le `.env` et `storage/` du serveur ne sont jamais touchés.
 - **Accès Git du serveur à GitHub** : créer une **clé de déploiement** dans cPanel Terminal (`ssh-keygen -t ed25519 -C "bcpad-server" -f ~/.ssh/bcpad_github -N ""`), ajouter `~/.ssh/bcpad_github.pub` dans GitHub → dépôt → Settings → **Deploy keys** (lecture seule), puis déclarer la clé pour GitHub dans `~/.ssh/config` (`Host github.com`, `IdentityFile ~/.ssh/bcpad_github`) et ajouter `github.com` dans `~/.ssh/known_hosts` (`ssh-keyscan github.com`). Le dépôt est ensuite cloné dans `/home/<utilisateur>/bcpad_app`.
 - **PHP en CLI** : `deploy.sh` cherche automatiquement un binaire PHP ≥ 8.3 (EasyApache `ea-php84`, etc.) ; sinon préciser `PHP_BIN=/chemin/vers/php84 ./deploy.sh`.
