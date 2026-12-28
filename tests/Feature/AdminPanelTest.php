@@ -205,14 +205,29 @@ class AdminPanelTest extends TestCase
             ->assertHasNoFormErrors();
     }
 
-    public function test_admins_and_super_admins_without_two_factor_are_invited_to_set_it_up(): void
+    public function test_only_super_admin_without_two_factor_is_forced_to_set_it_up(): void
     {
-        foreach ([User::factory()->admin()->create(), User::factory()->superAdmin()->create()] as $admin) {
-            $response = $this->actingAs($admin)->get('/admin');
+        $superAdmin = User::factory()->superAdmin()->create();
 
-            $response->assertRedirect();
-            $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
-        }
+        $response = $this->actingAs($superAdmin)->get('/admin');
+
+        $response->assertRedirect();
+        $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
+    }
+
+    public function test_admin_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('activez la double authentification (2FA)')
+            ->assertSee('Configurer dans mon profil');
+
+        $this->get('/admin/posts')->assertOk();
+        $this->get('/admin/reglages')->assertOk();
+        $this->get('/admin/users')->assertOk();
     }
 
     public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
