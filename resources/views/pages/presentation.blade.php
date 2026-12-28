@@ -6,6 +6,7 @@
 
 @section('content')
 <main>
+    @php $yearsOfExperience = max(0, now()->year - config('bcpad.founded_year')); @endphp
     <section class="m-page-hero">
         <div class="container">
             <nav class="m-breadcrumb" aria-label="Fil d'Ariane">
@@ -69,7 +70,7 @@
             <div class="m-counters__grid">
                 <div class="m-counter">
                     <i class="fa fa-briefcase"></i>
-                    <h3 class="timer count-title count-number" data-to="28" data-speed="1500">28</h3>
+                    <h3 class="timer count-title count-number" data-to="{{ $yearsOfExperience }}" data-speed="1500">{{ $yearsOfExperience }}</h3>
                     <p class="count-text">Années d'expériences</p>
                 </div>
                 <div class="m-counter">

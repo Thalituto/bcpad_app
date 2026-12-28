@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Partner;
 use App\Models\Setting;
 use App\Models\Slide;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class HomeAndSiteSettingsTest extends TestCase
@@ -72,6 +74,42 @@ class HomeAndSiteSettingsTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertDontSee('visites.');
+    }
+
+    public function test_experience_counter_increments_each_year_since_2020(): void
+    {
+        Carbon::setTestNow('2020-06-01');
+
+        $this->get('/')->assertOk()->assertSee('data-to="28"', false);
+        $this->get('/presentation')->assertOk()->assertSee('data-to="28"', false);
+        $this->get('/contact')->assertOk()->assertSee('data-to="28"', false);
+
+        Carbon::setTestNow('2026-06-01');
+
+        $this->get('/')->assertOk()->assertSee('data-to="34"', false);
+        $this->get('/presentation')->assertOk()->assertSee('data-to="34"', false);
+        $this->get('/contact')->assertOk()->assertSee('data-to="34"', false);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_partners_page_and_footer_display_active_partners_from_database(): void
+    {
+        $visible = Partner::factory()->create(['name' => 'Partenaire Visible', 'position' => 1]);
+        Partner::factory()->inactive()->create(['name' => 'Partenaire Caché', 'position' => 2]);
+
+        $this->get('/partenaires')
+            ->assertOk()
+            ->assertSee('Les principaux partenaires du BCPAD-ONGD sont :')
+            ->assertSee('Partenaire Visible')
+            ->assertSee($visible->logoUrl())
+            ->assertDontSee('Partenaire Caché');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Partenaire Visible')
+            ->assertDontSee('Partenaire Caché')
+            ->assertSee('m-footer__partners', false);
     }
 
     public function test_inner_pages_no_longer_reference_the_old_hero_photo(): void

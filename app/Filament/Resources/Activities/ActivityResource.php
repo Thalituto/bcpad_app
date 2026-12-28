@@ -121,6 +121,9 @@ class ActivityResource extends Resource
             'member.created' => 'Membre ajouté',
             'member.updated' => 'Membre modifié',
             'member.deleted' => 'Membre supprimé',
+            'partner.created' => 'Partenaire ajouté',
+            'partner.updated' => 'Partenaire modifié',
+            'partner.deleted' => 'Partenaire supprimé',
         ];
     }
 

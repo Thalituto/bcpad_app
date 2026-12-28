@@ -6,6 +6,8 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Messages\Pages\ViewMessage;
+use App\Filament\Resources\Partners\Pages\CreatePartner;
+use App\Filament\Resources\Partners\Pages\EditPartner;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Slides\Pages\CreateSlide;
@@ -16,6 +18,7 @@ use App\Filament\Widgets\StatsOverview;
 use App\Models\Activity;
 use App\Models\Member;
 use App\Models\Message;
+use App\Models\Partner;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Slide;
@@ -77,6 +80,8 @@ class AdminPanelTest extends TestCase
             '/admin/slides/create',
             '/admin/members',
             '/admin/members/create',
+            '/admin/partners',
+            '/admin/partners/create',
             '/admin/messages',
             '/admin/users',
             '/admin/users/create',
@@ -112,6 +117,7 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/users')->assertForbidden();
         $this->get('/admin/slides')->assertForbidden();
         $this->get('/admin/members')->assertForbidden();
+        $this->get('/admin/partners')->assertForbidden();
         $this->get('/admin/videos')->assertForbidden();
         $this->get('/admin/activities')->assertForbidden();
         $this->get('/admin/reglages')->assertForbidden();
@@ -412,6 +418,62 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Membre Masqué');
 
         $this->get('/personnel-b')->assertRedirect('/personnel');
+    }
+
+    public function test_admin_can_create_update_and_delete_a_partner(): void
+    {
+        Storage::fake('uploads');
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreatePartner::class)
+            ->fillForm([
+                'name' => 'Nouveau Partenaire',
+                'logo' => UploadedFile::fake()->image('logo.png', 400, 200),
+                'url' => 'https://partenaire.example',
+                'position' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $partner = Partner::query()->sole();
+        $this->assertSame('Nouveau Partenaire', $partner->name);
+        $this->assertStringStartsWith('assets/img/partenaires/', $partner->logo);
+        Storage::disk('uploads')->assertExists($partner->logo);
+        $this->assertDatabaseHas('activities', ['action' => 'partner.created']);
+
+        $this->get('/partenaires')
+            ->assertOk()
+            ->assertSee('Nouveau Partenaire')
+            ->assertSee('https://partenaire.example');
+
+        Livewire::test(EditPartner::class, ['record' => $partner->getKey()])
+            ->fillForm([
+                'name' => 'Partenaire Renommé',
+                'url' => null,
+                'position' => 2,
+                'is_active' => true,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('partners', ['id' => $partner->getKey(), 'name' => 'Partenaire Renommé']);
+        $this->get('/partenaires')->assertSee('Partenaire Renommé')->assertDontSee('Nouveau Partenaire');
+
+        // Désactivé : masqué sur la page et dans le pied de page.
+        Livewire::test(EditPartner::class, ['record' => $partner->getKey()])
+            ->fillForm(['is_active' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get('/partenaires')->assertDontSee('Partenaire Renommé');
+        $this->get('/')->assertDontSee('Partenaire Renommé');
+
+        Livewire::test(EditPartner::class, ['record' => $partner->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertDatabaseMissing('partners', ['id' => $partner->getKey()]);
+        $this->assertDatabaseHas('activities', ['action' => 'partner.deleted']);
     }
 
     public function test_opening_a_message_marks_it_as_read_and_logs_it(): void

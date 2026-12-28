@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Partner;
 use App\Models\Setting;
 use App\Services\VisitCounter;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -36,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('pages.contact', function ($view): void {
             $view->with('contactInfo', Setting::contactPageInfo());
+        });
+
+        View::composer(['partials.footer', 'pages.partenaires'], function ($view): void {
+            $view->with('partners', Partner::visible());
         });
 
         // Limitation des requêtes sur les pages publiques (par IP).

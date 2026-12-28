@@ -25,6 +25,7 @@ class ContentPagesTest extends TestCase
             'valeurs' => ['/valeurs', 'Le travail et la prière'],
             'axes strategiques' => ['/axes-strategiques', 'OS 4'],
             'organes deliberants' => ['/organes-deliberants', 'Conseil d’administration'],
+            'partenaires' => ['/partenaires', 'Les principaux partenaires du BCPAD-ONGD sont :'],
             'personnel' => ['/personnel', 'Ir. Sylvain TUTONDELE MAHEMA'],
         ];
     }
