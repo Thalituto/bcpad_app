@@ -93,8 +93,10 @@ class AdminPanelTest extends TestCase
 
     public function test_guests_are_redirected_to_the_login_page(): void
     {
-        $this->get('/admin')->assertRedirect('/admin/login');
-        $this->get('/admin/posts')->assertRedirect('/admin/login');
+        $this->get('/bcpadmin')->assertRedirect('/bcpadmin/login');
+        $this->get('/bcpadmin/posts')->assertRedirect('/bcpadmin/login');
+        $this->get('/admin')->assertNotFound();
+        $this->get('/admin/login')->assertNotFound();
     }
 
     public function test_admin_can_access_every_admin_page(): void
@@ -102,25 +104,25 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->superAdmin());
 
         foreach ([
-            '/admin',
-            '/admin/posts',
-            '/admin/posts/create',
-            '/admin/slides',
-            '/admin/slides/create',
-            '/admin/members',
-            '/admin/members/create',
-            '/admin/partners',
-            '/admin/partners/create',
-            '/admin/messages',
-            '/admin/users',
-            '/admin/users/create',
-            '/admin/videos',
-            '/admin/videos/create',
-            '/admin/gallery-images',
-            '/admin/gallery-images/create',
-            '/admin/activities',
-            '/admin/reglages',
-            '/admin/profile',
+            '/bcpadmin',
+            '/bcpadmin/posts',
+            '/bcpadmin/posts/create',
+            '/bcpadmin/slides',
+            '/bcpadmin/slides/create',
+            '/bcpadmin/members',
+            '/bcpadmin/members/create',
+            '/bcpadmin/partners',
+            '/bcpadmin/partners/create',
+            '/bcpadmin/messages',
+            '/bcpadmin/users',
+            '/bcpadmin/users/create',
+            '/bcpadmin/videos',
+            '/bcpadmin/videos/create',
+            '/bcpadmin/gallery-images',
+            '/bcpadmin/gallery-images/create',
+            '/bcpadmin/activities',
+            '/bcpadmin/reglages',
+            '/bcpadmin/profile',
         ] as $url) {
             $this->get($url)->assertOk();
         }
@@ -152,11 +154,11 @@ class AdminPanelTest extends TestCase
 
     public function test_forgotten_password_page_is_accessible_from_login(): void
     {
-        $this->get('/admin/login')
+        $this->get('/bcpadmin/login')
             ->assertOk()
             ->assertSee('Mot de passe oublié');
 
-        $this->get('/admin/password-reset/request')
+        $this->get('/bcpadmin/password-reset/request')
             ->assertOk();
     }
 
@@ -174,12 +176,12 @@ class AdminPanelTest extends TestCase
             ->assertHasNoFormErrors();
 
         Notification::assertSentTo($user, ResetUserPassword::class, function (ResetUserPassword $notification) use ($user): bool {
-            $this->assertStringContainsString('/admin/password-reset/reset?', $notification->url);
+            $this->assertStringContainsString('/bcpadmin/password-reset/reset?', $notification->url);
 
             $mailable = $notification->toMail($user);
             $this->assertInstanceOf(ResetUserPasswordMail::class, $mailable);
             $this->assertSame($user->email, $mailable->to[0]['address'] ?? null);
-            $this->assertStringContainsString('/admin/password-reset/reset?', $mailable->render());
+            $this->assertStringContainsString('/bcpadmin/password-reset/reset?', $mailable->render());
 
             return true;
         });
@@ -214,10 +216,10 @@ class AdminPanelTest extends TestCase
     {
         $superAdmin = User::factory()->superAdmin()->create();
 
-        $response = $this->actingAs($superAdmin)->get('/admin');
+        $response = $this->actingAs($superAdmin)->get('/bcpadmin');
 
         $response->assertRedirect();
-        $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
+        $this->assertStringNotContainsString('/bcpadmin/login', (string) $response->headers->get('Location'));
     }
 
     public function test_admin_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
@@ -225,14 +227,14 @@ class AdminPanelTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
-            ->get('/admin')
+            ->get('/bcpadmin')
             ->assertOk()
             ->assertSee('activez la double authentification (2FA)')
             ->assertSee('Configurer dans mon profil');
 
-        $this->get('/admin/posts')->assertOk();
-        $this->get('/admin/reglages')->assertOk();
-        $this->get('/admin/users')->assertOk();
+        $this->get('/bcpadmin/posts')->assertOk();
+        $this->get('/bcpadmin/reglages')->assertOk();
+        $this->get('/bcpadmin/users')->assertOk();
     }
 
     public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
@@ -240,20 +242,20 @@ class AdminPanelTest extends TestCase
         $moderator = User::factory()->create(['role' => User::ROLE_MODO]);
 
         $this->actingAs($moderator)
-            ->get('/admin')
+            ->get('/bcpadmin')
             ->assertOk()
             ->assertSee('activez la double authentification (2FA)')
             ->assertSee('Configurer dans mon profil');
 
-        $this->get('/admin/posts')->assertOk();
-        $this->get('/admin/messages')->assertOk();
-        $this->get('/admin/profile')->assertOk();
+        $this->get('/bcpadmin/posts')->assertOk();
+        $this->get('/bcpadmin/messages')->assertOk();
+        $this->get('/bcpadmin/profile')->assertOk();
     }
 
     public function test_moderator_with_two_factor_does_not_see_the_suggestion(): void
     {
         $this->actingAs($this->moderator())
-            ->get('/admin')
+            ->get('/bcpadmin')
             ->assertOk()
             ->assertDontSee('Configurer dans mon profil');
     }
@@ -268,35 +270,35 @@ class AdminPanelTest extends TestCase
         $this->actingAs($admin);
 
         foreach ([
-            '/admin',
-            '/admin/posts',
-            '/admin/slides',
-            '/admin/members',
-            '/admin/partners',
-            '/admin/videos',
-            '/admin/gallery-images',
-            '/admin/gallery-images/create',
-            '/admin/messages',
-            '/admin/reglages',
-            '/admin/users',
-            '/admin/users/create',
-            '/admin/users/'.$moderator->getKey().'/edit',
+            '/bcpadmin',
+            '/bcpadmin/posts',
+            '/bcpadmin/slides',
+            '/bcpadmin/members',
+            '/bcpadmin/partners',
+            '/bcpadmin/videos',
+            '/bcpadmin/gallery-images',
+            '/bcpadmin/gallery-images/create',
+            '/bcpadmin/messages',
+            '/bcpadmin/reglages',
+            '/bcpadmin/users',
+            '/bcpadmin/users/create',
+            '/bcpadmin/users/'.$moderator->getKey().'/edit',
         ] as $url) {
             $this->get($url)->assertOk();
         }
 
         // Le super administrateur est invisible pour un administrateur.
-        $this->get('/admin/users')
+        $this->get('/bcpadmin/users')
             ->assertOk()
             ->assertSee($moderator->name)
             ->assertDontSee($superAdmin->name)
             ->assertDontSee($superAdmin->email);
 
-        $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertNotFound();
-        $this->get('/admin/activities')->assertForbidden();
+        $this->get('/bcpadmin/users/'.$superAdmin->getKey().'/edit')->assertNotFound();
+        $this->get('/bcpadmin/activities')->assertForbidden();
 
         // Un administrateur ne peut ni modifier ni supprimer un autre admin ni le super admin.
-        $this->get('/admin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
+        $this->get('/bcpadmin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
         $this->assertFalse(UserResource::canEdit($superAdmin));
         $this->assertFalse(UserResource::canEdit($otherAdmin));
         $this->assertFalse(UserResource::canDelete($superAdmin));
@@ -353,8 +355,8 @@ class AdminPanelTest extends TestCase
         $this->assertTrue(UserResource::canViewAny());
         $this->assertTrue(UserResource::canCreate());
         $this->assertFalse(UserResource::canDelete($superAdmin));
-        $this->get('/admin/users')->assertOk();
-        $this->get('/admin/users/create')->assertOk();
+        $this->get('/bcpadmin/users')->assertOk();
+        $this->get('/bcpadmin/users/create')->assertOk();
 
         Livewire::test(CreateUser::class)
             ->fillForm([
@@ -433,28 +435,28 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->moderator());
 
         foreach ([
-            '/admin',
-            '/admin/posts',
-            '/admin/posts/create',
-            '/admin/messages',
-            '/admin/slides',
-            '/admin/slides/create',
-            '/admin/members',
-            '/admin/members/create',
-            '/admin/partners',
-            '/admin/partners/create',
-            '/admin/videos',
-            '/admin/videos/create',
-            '/admin/gallery-images',
-            '/admin/gallery-images/create',
+            '/bcpadmin',
+            '/bcpadmin/posts',
+            '/bcpadmin/posts/create',
+            '/bcpadmin/messages',
+            '/bcpadmin/slides',
+            '/bcpadmin/slides/create',
+            '/bcpadmin/members',
+            '/bcpadmin/members/create',
+            '/bcpadmin/partners',
+            '/bcpadmin/partners/create',
+            '/bcpadmin/videos',
+            '/bcpadmin/videos/create',
+            '/bcpadmin/gallery-images',
+            '/bcpadmin/gallery-images/create',
         ] as $url) {
             $this->get($url)->assertOk();
         }
 
-        $this->get('/admin/users')->assertForbidden();
-        $this->get('/admin/users/create')->assertForbidden();
-        $this->get('/admin/activities')->assertForbidden();
-        $this->get('/admin/reglages')->assertForbidden();
+        $this->get('/bcpadmin/users')->assertForbidden();
+        $this->get('/bcpadmin/users/create')->assertForbidden();
+        $this->get('/bcpadmin/activities')->assertForbidden();
+        $this->get('/bcpadmin/reglages')->assertForbidden();
     }
 
     public function test_moderator_can_create_and_delete_site_content(): void
@@ -647,11 +649,12 @@ class AdminPanelTest extends TestCase
             return $mail->hasTo('moderateur@bcpad.test')
                 && $mail->user->is($user)
                 && strlen($mail->plainPassword) >= 12
-                && Hash::check($mail->plainPassword, $user->fresh()->password);
+                && Hash::check($mail->plainPassword, $user->fresh()->password)
+                && str_contains($mail->render(), '/bcpadmin/login');
         });
 
         // La page d'édition ne réaffiche pas le mot de passe.
-        $this->get('/admin/users/'.$user->id.'/edit')
+        $this->get('/bcpadmin/users/'.$user->id.'/edit')
             ->assertOk()
             ->assertDontSee('Mot de passe généré');
     }
@@ -806,15 +809,15 @@ class AdminPanelTest extends TestCase
         $admin = $this->superAdmin();
         $this->actingAs($admin);
 
-        $this->get('/admin')
+        $this->get('/bcpadmin')
             ->assertOk()
             ->assertSee('fi-theme-switcher', false);
 
-        $this->get('/admin/profile')
+        $this->get('/bcpadmin/profile')
             ->assertOk()
             ->assertSee('fi-sidebar', false);
 
-        $this->get('/admin/posts/create')
+        $this->get('/bcpadmin/posts/create')
             ->assertOk()
             ->assertSee('Créer')
             ->assertDontSee('Ajouter un autre');
@@ -827,7 +830,7 @@ class AdminPanelTest extends TestCase
         $moderator = $this->moderator();
 
         $this->actingAs($superAdmin)
-            ->get('/admin')
+            ->get('/bcpadmin')
             ->assertOk()
             ->assertSeeInOrder(['Comptes utilisateurs', 'Articles publiés', 'Sécurité du backoffice'])
             ->assertSee('Admin Sans 2FA')

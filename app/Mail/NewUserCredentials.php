@@ -36,7 +36,7 @@ class NewUserCredentials extends Mailable
         return new Content(
             view: 'emails.user-credentials',
             with: [
-                'loginUrl' => url('/admin/login'),
+                'loginUrl' => route('filament.admin.auth.login'),
             ],
         );
     }

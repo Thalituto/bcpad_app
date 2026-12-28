@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path('bcpadmin')
             ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false)

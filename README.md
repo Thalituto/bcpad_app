@@ -7,7 +7,7 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 
 - **Laravel 13** (PHP >= 8.3 ; local en 8.4, production o2switch à passer en 8.3/8.4)
 - **MySQL** (local : MAMP, port 8889)
-- **Filament 5** pour le backoffice (`/admin`), thème aux couleurs du BCPAD
+- **Filament 5** pour le backoffice (`/bcpadmin`), thème aux couleurs du BCPAD
 - CSS/JS historiques conservés tels quels dans `public/assets`, `public/assetsgallery` et `public/img`
 
 ## Arborescence
@@ -57,11 +57,11 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 
 Toutes les anciennes URLs `index.php?page=xxx` (et `index.php?page=post&id=xx`, `index.php?page=blog&p=2`) redirigent en **301** vers la nouvelle URL.
 
-## Backoffice (`/admin`)
+## Backoffice (`/bcpadmin`)
 
-Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire uniquement pour le super administrateur** : à la première connexion, il scanne le QR code avec une application d'authentification (Google Authenticator, Authy, 1Password…) et conserve ses codes de récupération. Pour les **administrateurs** et les **modérateurs**, elle est seulement **recommandée** : ils peuvent se connecter sans l'avoir activée et voient sur le tableau de bord un encart « Recommandation de sécurité » avec un lien vers leur profil pour la configurer. La page Profil permet de gérer le 2FA et le mot de passe. En cas d'échec de connexion, un message neutre s'affiche (« Adresse e-mail ou mot de passe incorrect. ») sans indiquer si le compte existe.
+Connexion : `/bcpadmin/login`. **La double authentification (TOTP) est obligatoire uniquement pour le super administrateur** : à la première connexion, il scanne le QR code avec une application d'authentification (Google Authenticator, Authy, 1Password…) et conserve ses codes de récupération. Pour les **administrateurs** et les **modérateurs**, elle est seulement **recommandée** : ils peuvent se connecter sans l'avoir activée et voient sur le tableau de bord un encart « Recommandation de sécurité » avec un lien vers leur profil pour la configurer. La page Profil permet de gérer le 2FA et le mot de passe. En cas d'échec de connexion, un message neutre s'affiche (« Adresse e-mail ou mot de passe incorrect. ») sans indiquer si le compte existe.
 
-**Mot de passe oublié** : le lien « Mot de passe oublié ? » sur la page de connexion ouvre `/admin/password-reset/request`. Un e-mail aux couleurs du BCPAD (lien valable 60 minutes) est envoyé immédiatement au compte concerné (sans file d'attente, notification `App\Notifications\ResetUserPassword` + gabarit `emails/reset-password.blade.php`), puis l'utilisateur définit un nouveau mot de passe sur `/admin/password-reset/reset`. Le lien n'est envoyé qu'aux comptes ayant accès au backoffice ; en production, les paramètres SMTP doivent être renseignés dans `.env`.
+**Mot de passe oublié** : le lien « Mot de passe oublié ? » sur la page de connexion ouvre `/bcpadmin/password-reset/request`. Un e-mail aux couleurs du BCPAD (lien valable 60 minutes) est envoyé immédiatement au compte concerné (sans file d'attente, notification `App\Notifications\ResetUserPassword` + gabarit `emails/reset-password.blade.php`), puis l'utilisateur définit un nouveau mot de passe sur `/bcpadmin/password-reset/reset`. Le lien n'est envoyé qu'aux comptes ayant accès au backoffice ; en production, les paramètres SMTP doivent être renseignés dans `.env`.
 
 | Ressource | Super administrateur | Administrateur | Modérateur |
 |---|---|---|---|

@@ -40,7 +40,7 @@ class VisitCounterTest extends TestCase
 
         $this->get('/index.php?page=presentation')->assertRedirect('/presentation');
         $this->get('/page-qui-nexiste-pas')->assertNotFound();
-        $this->get('/admin/login')->assertOk();
+        $this->get('/bcpadmin/login')->assertOk();
 
         $this->assertDatabaseCount('visits', 0);
     }
@@ -75,7 +75,7 @@ class VisitCounterTest extends TestCase
         $admin->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
 
         $this->actingAs($admin)
-            ->get('/admin')
+            ->get('/bcpadmin')
             ->assertOk()
             ->assertSee('Visites du site')
             ->assertSee('Comment c’est calculé')
