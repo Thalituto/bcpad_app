@@ -73,16 +73,6 @@ class MessageResource extends Resource
         return false;
     }
 
-    public static function canDelete(Model $record): bool
-    {
-        return auth()->user()?->isAdmin() ?? false;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return auth()->user()?->isAdmin() ?? false;
-    }
-
     public static function infolist(Schema $schema): Schema
     {
         return MessageInfolist::configure($schema);

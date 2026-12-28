@@ -4,7 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\Messages\MessageResource;
 use App\Filament\Resources\Posts\PostResource;
+use App\Filament\Resources\Slides\SlideResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Resources\Videos\VideoResource;
 use App\Models\Activity;
 use App\Models\Message;
 use App\Models\Post;
@@ -196,6 +198,21 @@ class Dashboard extends BaseDashboard
                 'label' => 'Réglages',
                 'url' => ManageSettings::getUrl(),
                 'icon' => Heroicon::OutlinedCog6Tooth,
+                'style' => 'ghost',
+                'external' => false,
+            ];
+        } else {
+            $actions[] = [
+                'label' => 'Slides d’accueil',
+                'url' => SlideResource::getUrl('index'),
+                'icon' => Heroicon::OutlinedPhoto,
+                'style' => 'ghost',
+                'external' => false,
+            ];
+            $actions[] = [
+                'label' => 'Vidéos',
+                'url' => VideoResource::getUrl('index'),
+                'icon' => Heroicon::OutlinedVideoCamera,
                 'style' => 'ghost',
                 'external' => false,
             ];

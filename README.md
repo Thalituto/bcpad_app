@@ -64,14 +64,12 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire 
 | Ressource | Administrateur | Modérateur |
 |---|---|---|
 | Tableau de bord (vue d'ensemble) | ✅ | ✅ |
-| Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
-| Personnel (photos, noms, fonctions, ordre, activation) | ✅ | ❌ |
-| Partenaires (logos, nomination, site web, ordre, activation) | ✅ | ❌ |
-| Articles : créer, modifier | ✅ | ✅ |
-| Articles : supprimer | ✅ | ❌ |
-| Messages de contact : consulter (l'ouverture marque comme lu) | ✅ | ✅ |
-| Messages de contact : supprimer | ✅ | ❌ |
-| Vidéos (titre, lien YouTube, ordre d'ajout) | ✅ | ❌ |
+| Slides d'accueil (images, titres, ordre, activation) | ✅ | ✅ |
+| Personnel (photos, noms, fonctions, ordre, activation) | ✅ | ✅ |
+| Partenaires (logos, nomination, site web, ordre, activation) | ✅ | ✅ |
+| Articles : créer, modifier, supprimer | ✅ | ✅ |
+| Messages de contact : consulter (l'ouverture marque comme lu), supprimer | ✅ | ✅ |
+| Vidéos (titre, lien YouTube, ordre d'ajout) | ✅ | ✅ |
 | Utilisateurs (création, rôles, comptes) | ✅ | ❌ |
 | Réglages du site (téléphone, e-mail et horaires de l'en-tête ; informations affichées sur la page Contact ; e-mail destinataire) | ✅ | ❌ |
 | Journal d'activité | ✅ | ❌ |
@@ -83,7 +81,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire 
 - **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance). **L'auteur est automatiquement le compte connecté** (plus de sélection manuelle) et son nom s'affiche sur le site (« Publié par … »). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Vidéos** : les vidéos ajoutées dans l'admin alimentent la page `/videos` (grille de cartes avec lecture intégrée de la vidéo YouTube au clic) et le bloc vidéo de l'accueil (la plus récente en façade, les 4 dernières en liste). Les 4 vidéos historiques sont fournies par `VideoSeeder` ; tant que la table est vide, le site affiche la liste historique.
 - **Utilisateurs** : à la création, un mot de passe sécurisé est généré automatiquement, envoyé par e-mail au nouvel utilisateur (gabarit `emails/user-credentials.blade.php`) et affiché **une seule fois** dans une notification de l'administration (il disparaît au rechargement et n'est jamais réaffiché). En modification, un nouveau mot de passe facultatif (8 caractères minimum) peut être défini.
-- **Rôles** : `Administrateur` (tout) et `Modérateur` (articles et consultation des messages). Les libellés sont définis dans `User::roleOptions()`.
+- **Rôles** : `Administrateur` (tout, y compris utilisateurs, réglages et journal d'activité) et `Modérateur` (tout le contenu du site : articles, messages, slides d'accueil, personnel, partenaires et vidéos — mais pas les utilisateurs ni l'administration). Les libellés sont définis dans `User::roleOptions()`.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, slides, membres, partenaires, messages) ainsi que les messages reçus/lus.
 - Un utilisateur ne peut pas supprimer son propre compte ni retirer son propre rôle d'administrateur.

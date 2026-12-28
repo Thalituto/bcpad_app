@@ -51,6 +51,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Determine whether the user is a moderator.
+     */
+    public function isModerator(): bool
+    {
+        return $this->role === self::ROLE_MODO;
+    }
+
+    /**
      * Libellé lisible du rôle.
      */
     public function roleLabel(): string

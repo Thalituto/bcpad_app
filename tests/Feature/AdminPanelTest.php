@@ -5,19 +5,24 @@ namespace Tests\Feature;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
+use App\Filament\Resources\Messages\MessageResource;
 use App\Filament\Resources\Messages\Pages\ViewMessage;
 use App\Filament\Resources\Partners\Pages\CreatePartner;
 use App\Filament\Resources\Partners\Pages\EditPartner;
+use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Slides\Pages\CreateSlide;
+use App\Filament\Resources\Slides\SlideResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
+use App\Filament\Resources\Videos\VideoResource;
 use App\Mail\NewUserCredentials;
 use App\Models\Activity;
 use App\Models\Member;
@@ -157,22 +162,79 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Configurer dans mon profil');
     }
 
-    public function test_moderator_can_access_content_but_not_administration(): void
+    public function test_moderator_can_manage_all_content_but_not_users_or_administration(): void
     {
         $this->actingAs($this->moderator());
 
-        $this->get('/admin')->assertOk();
-        $this->get('/admin/posts')->assertOk();
-        $this->get('/admin/posts/create')->assertOk();
-        $this->get('/admin/messages')->assertOk();
+        foreach ([
+            '/admin',
+            '/admin/posts',
+            '/admin/posts/create',
+            '/admin/messages',
+            '/admin/slides',
+            '/admin/slides/create',
+            '/admin/members',
+            '/admin/members/create',
+            '/admin/partners',
+            '/admin/partners/create',
+            '/admin/videos',
+            '/admin/videos/create',
+        ] as $url) {
+            $this->get($url)->assertOk();
+        }
 
         $this->get('/admin/users')->assertForbidden();
-        $this->get('/admin/slides')->assertForbidden();
-        $this->get('/admin/members')->assertForbidden();
-        $this->get('/admin/partners')->assertForbidden();
-        $this->get('/admin/videos')->assertForbidden();
+        $this->get('/admin/users/create')->assertForbidden();
         $this->get('/admin/activities')->assertForbidden();
         $this->get('/admin/reglages')->assertForbidden();
+    }
+
+    public function test_moderator_can_create_and_delete_site_content(): void
+    {
+        Storage::fake('uploads');
+        $moderator = $this->moderator();
+        $this->actingAs($moderator);
+
+        $this->assertTrue(SlideResource::canCreate());
+        $this->assertTrue(MemberResource::canCreate());
+        $this->assertTrue(PartnerResource::canCreate());
+        $this->assertTrue(VideoResource::canCreate());
+
+        Livewire::test(CreateVideo::class)
+            ->fillForm([
+                'title' => 'Vidéo ajoutée par le modérateur',
+                'url' => 'https://www.youtube.com/watch?v=moderateur1',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('videos', ['title' => 'Vidéo ajoutée par le modérateur']);
+
+        Livewire::test(CreatePartner::class)
+            ->fillForm([
+                'name' => 'Partenaire du modérateur',
+                'logo' => UploadedFile::fake()->image('logo.png', 400, 200),
+                'position' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $partner = Partner::query()->where('name', 'Partenaire du modérateur')->sole();
+        $this->assertTrue(PartnerResource::canDelete($partner));
+
+        Livewire::test(EditPartner::class, ['record' => $partner->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertDatabaseMissing('partners', ['id' => $partner->getKey()]);
+
+        $message = Message::factory()->create();
+        $post = Post::factory()->create();
+
+        $this->assertTrue(MessageResource::canDelete($message));
+        $this->assertTrue(PostResource::canDelete($post));
+        $this->assertFalse(UserResource::canViewAny());
+        $this->assertFalse(UserResource::canCreate());
     }
 
     public function test_admin_can_create_a_post_with_a_cover_image(): void
@@ -222,7 +284,7 @@ class AdminPanelTest extends TestCase
         $this->get('/actualites/'.$scheduled->id)->assertNotFound();
     }
 
-    public function test_only_admins_can_delete_posts_and_users_cannot_delete_themselves(): void
+    public function test_content_can_be_deleted_by_moderators_and_users_stay_admin_only(): void
     {
         $admin = $this->admin();
         $moderator = $this->moderator();
@@ -234,8 +296,9 @@ class AdminPanelTest extends TestCase
         $this->assertTrue(UserResource::canDelete($moderator));
 
         $this->actingAs($moderator);
-        $this->assertFalse(PostResource::canDelete($post));
+        $this->assertTrue(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canViewAny());
+        $this->assertFalse(UserResource::canDelete($admin));
     }
 
     public function test_admin_can_create_a_user_with_a_generated_password_sent_by_email_and_shown_once(): void
