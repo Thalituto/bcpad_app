@@ -4254,6 +4254,12 @@ a.m-partner:hover {
         overflow: hidden;
     }
 
+    /* Le tiroir et son voile passent au-dessus de tout le contenu de la page
+       (les cartes des services sont dans un contexte d'empilement z-index: 4). */
+    body.m-nav-open .main-header {
+        z-index: 2000;
+    }
+
     /* Bouton de fermeture dans le tiroir */
     .m-nav-close {
         position: fixed;
