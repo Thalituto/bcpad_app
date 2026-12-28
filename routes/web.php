@@ -6,6 +6,7 @@ use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\VideoController;
+use App\Http\Middleware\TrackVisit;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,7 +42,7 @@ $staticPages = [
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('throttle:public-site')->group(function () use ($staticPages): void {
+Route::middleware(['throttle:public-site', TrackVisit::class])->group(function () use ($staticPages): void {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/index.php', [LegacyRedirectController::class, 'handle'])->name('legacy.redirect');
 

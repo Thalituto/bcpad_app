@@ -22,9 +22,9 @@ class VideoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedVideoCamera;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Contenus';
+    protected static string|UnitEnum|null $navigationGroup = 'Site public';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     public static function getNavigationLabel(): string
     {

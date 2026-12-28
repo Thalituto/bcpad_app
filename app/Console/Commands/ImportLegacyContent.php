@@ -23,18 +23,19 @@ class ImportLegacyContent extends Command
 
         if ($this->option('fresh')) {
             DB::table('posts')->delete();
-            DB::table('users')->whereIn('role', [User::ROLE_ADMIN, User::ROLE_MODO])->delete();
+            DB::table('users')->whereIn('role', [User::ROLE_ADMIN, User::ROLE_EDITOR])->delete();
         }
 
         DB::transaction(function () use ($legacy): void {
             $usersByEmail = [];
+            $defaultAuthorId = null;
 
             foreach ($legacy->table('admins')->orderBy('id')->get() as $admin) {
                 $email = Str::lower(trim((string) $admin->email));
 
                 $user = User::query()->firstOrNew(['email' => $email]);
                 $user->name = $this->decode((string) $admin->name);
-                $user->role = $admin->role === User::ROLE_ADMIN ? User::ROLE_ADMIN : User::ROLE_MODO;
+                $user->role = $admin->role === User::ROLE_ADMIN ? User::ROLE_ADMIN : User::ROLE_EDITOR;
 
                 if (! $user->exists || (string) $admin->password !== '') {
                     $user->password = (string) $admin->password !== ''
@@ -44,6 +45,10 @@ class ImportLegacyContent extends Command
 
                 $user->save();
                 $usersByEmail[$email] = $user->id;
+
+                if ($user->role === User::ROLE_ADMIN) {
+                    $defaultAuthorId ??= $user->id;
+                }
             }
 
             $this->info(sprintf('Comptes importés : %d', count($usersByEmail)));
@@ -59,7 +64,7 @@ class ImportLegacyContent extends Command
                     'title' => $this->decode((string) $row->title),
                     'content' => $this->decode((string) $row->content),
                     'image' => (string) $row->image !== '' ? (string) $row->image : 'post.png',
-                    'user_id' => $usersByEmail[$email] ?? null,
+                    'user_id' => $usersByEmail[$email] ?? $defaultAuthorId,
                     'writer_email' => (string) $row->writer !== '' ? (string) $row->writer : null,
                     'published' => (bool) $row->posted,
                     'published_at' => $row->date,

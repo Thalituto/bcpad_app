@@ -14,7 +14,7 @@ class EditUser extends EditRecord
     {
         return [
             DeleteAction::make()
-                ->visible(static fn (): bool => $this->getRecord()->getKey() !== auth()->id()),
+                ->visible(fn (): bool => $this->getRecord()->getKey() !== auth()->id()),
         ];
     }
 

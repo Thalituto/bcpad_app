@@ -16,6 +16,9 @@ class UserForm
             ->columns(1)
             ->components([
                 Section::make('Compte')
+                    ->description(static fn (string $operation): string => $operation === 'create'
+                        ? 'Un mot de passe sécurisé sera généré automatiquement à la création, envoyé par e-mail au nouvel utilisateur et affiché une seule fois dans l’administration.'
+                        : '')
                     ->schema([
                         TextInput::make('name')
                             ->label('Nom complet')
@@ -29,25 +32,20 @@ class UserForm
                             ->unique(ignoreRecord: true),
                         Select::make('role')
                             ->label('Rôle')
-                            ->options([
-                                User::ROLE_ADMIN => 'Administrateur',
-                                User::ROLE_MODO => 'Modérateur',
-                            ])
+                            ->options(User::roleOptions())
                             ->required()
-                            ->default(User::ROLE_MODO)
+                            ->default(User::ROLE_EDITOR)
                             ->disabled(static fn (?User $record): bool => $record?->getKey() === auth()->id())
-                            ->helperText('Un administrateur gère tout ; un modérateur gère les articles et consulte les messages.'),
+                            ->helperText('Un administrateur gère tout ; un éditeur rédige et modifie les articles et consulte les messages.'),
                         TextInput::make('password')
-                            ->label('Mot de passe')
+                            ->label('Nouveau mot de passe')
                             ->password()
                             ->revealable()
                             ->minLength(8)
                             ->maxLength(255)
-                            ->required(static fn (string $operation): bool => $operation === 'create')
+                            ->visible(static fn (string $operation): bool => $operation === 'edit')
                             ->dehydrated(static fn (?string $state): bool => filled($state))
-                            ->helperText(static fn (string $operation): string => $operation === 'edit'
-                                ? 'Laisser vide pour conserver le mot de passe actuel.'
-                                : '8 caractères minimum.'),
+                            ->helperText('Laisser vide pour conserver le mot de passe actuel.'),
                     ]),
             ]);
     }

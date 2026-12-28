@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Posts\Schemas;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -45,6 +44,7 @@ class PostForm
                             ])
                             ->columnSpan(2),
                         Section::make('Publication')
+                            ->description('Auteur affiché sur le site : '.(Auth::user()?->name ?? 'BCPAD').' (compte connecté).')
                             ->schema([
                                 Toggle::make('published')
                                     ->label('Publié')
@@ -58,13 +58,6 @@ class PostForm
                                     ->default(now())
                                     ->required(fn (Get $get): bool => (bool) $get('published'))
                                     ->helperText('Une date future programme la publication.'),
-                                Select::make('user_id')
-                                    ->label('Auteur')
-                                    ->relationship('writer', 'name')
-                                    ->searchable()
-                                    ->preload()
-                                    ->default(fn (): ?int => Auth::id())
-                                    ->helperText('Laisser vide pour afficher « BCPAD ».'),
                                 FileUpload::make('image')
                                     ->label('Image de couverture')
                                     ->disk('uploads')

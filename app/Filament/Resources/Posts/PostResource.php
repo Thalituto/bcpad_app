@@ -23,7 +23,7 @@ class PostResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Contenus';
+    protected static string|UnitEnum|null $navigationGroup = 'Publications';
 
     protected static ?int $navigationSort = 1;
 

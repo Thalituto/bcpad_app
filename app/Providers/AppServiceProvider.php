@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\Partner;
 use App\Models\Setting;
-use App\Services\VisitCounter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,11 +25,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Compteur de visites : incrémenté côté public, affiché uniquement dans l'administration.
-        View::composer('partials.footer', function (): void {
-            app(VisitCounter::class)->hit(request());
-        });
-
         View::composer(['partials.topbar', 'partials.footer'], function ($view): void {
             $view->with('siteInfo', Setting::siteInfo());
         });

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
@@ -9,12 +10,14 @@ use App\Filament\Resources\Messages\Pages\ViewMessage;
 use App\Filament\Resources\Partners\Pages\CreatePartner;
 use App\Filament\Resources\Partners\Pages\EditPartner;
 use App\Filament\Resources\Posts\Pages\CreatePost;
+use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Slides\Pages\CreateSlide;
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\Videos\Pages\CreateVideo;
-use App\Filament\Widgets\StatsOverview;
+use App\Mail\NewUserCredentials;
 use App\Models\Activity;
 use App\Models\Member;
 use App\Models\Message;
@@ -29,6 +32,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -54,12 +58,12 @@ class AdminPanelTest extends TestCase
         return $admin;
     }
 
-    private function modo(): User
+    private function editor(): User
     {
-        $modo = User::factory()->create(['role' => User::ROLE_MODO]);
-        $modo->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
+        $editor = User::factory()->create(['role' => User::ROLE_EDITOR]);
+        $editor->forceFill(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP'])->save();
 
-        return $modo;
+        return $editor;
     }
 
     public function test_guests_are_redirected_to_the_login_page(): void
@@ -105,9 +109,9 @@ class AdminPanelTest extends TestCase
         $this->assertStringNotContainsString('/admin/login', (string) $response->headers->get('Location'));
     }
 
-    public function test_moderator_can_access_content_but_not_administration(): void
+    public function test_editor_can_access_content_but_not_administration(): void
     {
-        $this->actingAs($this->modo());
+        $this->actingAs($this->editor());
 
         $this->get('/admin')->assertOk();
         $this->get('/admin/posts')->assertOk();
@@ -135,7 +139,6 @@ class AdminPanelTest extends TestCase
                 'content' => '<p>Un contenu <strong>riche</strong> pour le test.</p>',
                 'published' => true,
                 'published_at' => now()->subMinute()->format('Y-m-d H:i:s'),
-                'user_id' => $admin->id,
                 'image' => UploadedFile::fake()->image('couverture.jpg', 1200, 800),
             ])
             ->call('create')
@@ -174,57 +177,105 @@ class AdminPanelTest extends TestCase
     public function test_only_admins_can_delete_posts_and_users_cannot_delete_themselves(): void
     {
         $admin = $this->admin();
-        $modo = $this->modo();
+        $editor = $this->editor();
         $post = Post::factory()->create();
 
         $this->actingAs($admin);
         $this->assertTrue(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canDelete($admin));
-        $this->assertTrue(UserResource::canDelete($modo));
+        $this->assertTrue(UserResource::canDelete($editor));
 
-        $this->actingAs($modo);
+        $this->actingAs($editor);
         $this->assertFalse(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canViewAny());
     }
 
-    public function test_admin_can_create_a_user_with_a_hashed_password(): void
+    public function test_admin_can_create_a_user_with_a_generated_password_sent_by_email_and_shown_once(): void
     {
+        Mail::fake();
         $this->actingAs($this->admin());
 
-        Livewire::test(CreateUser::class)
+        $component = Livewire::test(CreateUser::class)
             ->fillForm([
-                'name' => 'Nouveau Modérateur',
-                'email' => 'moderateur@bcpad.test',
-                'role' => User::ROLE_MODO,
-                'password' => 'motdepasse-solide',
+                'name' => 'Nouvel Éditeur',
+                'email' => 'editeur@bcpad.test',
+                'role' => User::ROLE_EDITOR,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Compte créé');
+
+        $user = User::query()->where('email', 'editeur@bcpad.test')->sole();
+
+        $this->assertSame('Nouvel Éditeur', $user->name);
+        $this->assertSame(User::ROLE_EDITOR, $user->role);
+        $this->assertDatabaseHas('activities', ['action' => 'user.created']);
+
+        Mail::assertSent(NewUserCredentials::class, function (NewUserCredentials $mail) use ($user): bool {
+            return $mail->hasTo('editeur@bcpad.test')
+                && $mail->user->is($user)
+                && strlen($mail->plainPassword) >= 12
+                && Hash::check($mail->plainPassword, $user->fresh()->password);
+        });
+
+        // La page d'édition ne réaffiche pas le mot de passe.
+        $this->get('/admin/users/'.$user->id.'/edit')
+            ->assertOk()
+            ->assertDontSee('Mot de passe généré');
+    }
+
+    public function test_user_password_can_only_be_changed_on_edit_with_at_least_eight_characters(): void
+    {
+        $this->actingAs($this->admin());
+        $user = User::factory()->create(['role' => User::ROLE_EDITOR]);
+
+        Livewire::test(EditUser::class, ['record' => $user->getKey()])
+            ->fillForm(['password' => '1234'])
+            ->call('save')
+            ->assertHasFormErrors(['password']);
+
+        Livewire::test(EditUser::class, ['record' => $user->getKey()])
+            ->fillForm(['password' => 'nouveau-mot-de-passe'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(Hash::check('nouveau-mot-de-passe', $user->fresh()->password));
+    }
+
+    public function test_article_author_is_the_connected_user_and_is_displayed_on_the_site(): void
+    {
+        Storage::fake('uploads');
+        $admin = $this->admin();
+        $editor = $this->editor();
+        $this->actingAs($admin);
+
+        Livewire::test(CreatePost::class)
+            ->fillForm([
+                'title' => 'Article signé par son auteur',
+                'content' => '<p>Contenu de l’article.</p>',
+                'published' => true,
+                'published_at' => now()->subMinute()->format('Y-m-d H:i:s'),
+                'image' => UploadedFile::fake()->image('article.jpg', 1200, 800),
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $user = User::query()->where('email', 'moderateur@bcpad.test')->sole();
+        $post = Post::query()->where('title', 'Article signé par son auteur')->sole();
+        $this->assertSame($admin->id, $post->user_id);
 
-        $this->assertSame('Nouveau Modérateur', $user->name);
-        $this->assertSame(User::ROLE_MODO, $user->role);
-        $this->assertNotSame('motdepasse-solide', $user->password);
-        $this->assertTrue(Hash::check('motdepasse-solide', $user->password));
-        $this->assertDatabaseHas('activities', ['action' => 'user.created']);
-    }
+        $this->get('/actualites/'.$post->id)
+            ->assertOk()
+            ->assertSee('Publié par')
+            ->assertSee($admin->name);
 
-    public function test_user_creation_requires_a_password_of_at_least_eight_characters(): void
-    {
-        $this->actingAs($this->admin());
-
-        Livewire::test(CreateUser::class)
-            ->fillForm([
-                'name' => 'Court',
-                'email' => 'court@bcpad.test',
-                'role' => User::ROLE_MODO,
-                'password' => '1234',
-            ])
-            ->call('create')
-            ->assertHasFormErrors(['password']);
-
-        $this->assertDatabaseMissing('users', ['email' => 'court@bcpad.test']);
+        // Un autre utilisateur qui modifie l'article ne change pas l'auteur.
+        $this->actingAs($editor);
+        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+            ->fillForm(['title' => 'Article signé par son auteur (modifié)'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame($admin->id, $post->fresh()->user_id);
+        $this->assertSame($admin->name, $post->fresh()->writer->name);
     }
 
     public function test_admin_can_update_the_contact_recipient_email(): void
@@ -275,14 +326,31 @@ class AdminPanelTest extends TestCase
             ->assertSee('Lundi - Vendredi : 9h00 - 17h00');
     }
 
-    public function test_dashboard_widget_displays_visit_counter(): void
+    public function test_dashboard_displays_stats_visits_and_activity(): void
     {
-        $this->actingAs($this->admin());
+        $admin = $this->admin();
+        $this->actingAs($admin);
 
-        Livewire::test(StatsOverview::class)
+        Livewire::test(Dashboard::class)
             ->assertOk()
+            ->assertSee('Bonjour, '.$admin->name)
+            ->assertSee('Articles publiés')
             ->assertSee('Visites')
-            ->assertSee('Articles publiés');
+            ->assertSee('Comment c’est calculé')
+            ->assertSee('Activité récente');
+    }
+
+    public function test_editor_dashboard_hides_administration_widgets(): void
+    {
+        $editor = $this->editor();
+        $this->actingAs($editor);
+
+        Livewire::test(Dashboard::class)
+            ->assertOk()
+            ->assertSee('Bonjour, '.$editor->name)
+            ->assertSee('Articles publiés')
+            ->assertDontSee('Visites du site')
+            ->assertDontSee('Activité récente');
     }
 
     public function test_admin_can_create_a_home_slide(): void

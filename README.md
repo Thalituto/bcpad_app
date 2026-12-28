@@ -21,11 +21,12 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Http/Controllers/TeamController.php` | Page Personnel (`/personnel`) depuis la table `members` (`/personnel-b` redirige en 301) |
 | `app/Http/Controllers/VideoController.php` | Page Vidéos BCPAD (`/videos`) depuis la table `videos` |
 | `app/Http/Controllers/LegacyRedirectController.php` | Redirections 301 depuis `index.php?page=...` |
-| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Partner`, `Setting`, `Activity` |
+| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Partner`, `Visit`, `Setting`, `Activity` |
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, slides, membres, partenaires, messages) |
 | `app/Mail/NewContactMessage.php` | Notification e-mail d'un nouveau message de contact |
 | `app/Console/Commands/ImportLegacyContent.php` | Import des comptes et articles depuis la base legacy |
-| `app/Services/VisitCounter.php` | Compteur de visites (`storage/app/compteur_visites.txt`), affiché uniquement dans le tableau de bord admin |
+| `app/Services/VisitCounter.php` | Compteur de visites par jour (table `visits` + reprise du compteur historique), affiché uniquement dans le tableau de bord admin |
+| `app/Http/Middleware/TrackVisit.php` | Enregistre une visite par session sur les pages publiques HTML (hors robots, redirections, erreurs et admin) |
 | `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Partenaires, Messages, Utilisateurs, Vidéos, Journal d'activité |
 | `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête, informations de la page Contact, destinataire du formulaire) |
 | `app/Filament/Widgets/StatsOverview.php` | Indicateurs du tableau de bord |
@@ -60,9 +61,9 @@ Toutes les anciennes URLs `index.php?page=xxx` (et `index.php?page=post&id=xx`, 
 
 Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire** pour tous les comptes du backoffice : à la première connexion, l'utilisateur scanne le QR code avec une application d'authentification (Google Authenticator, Authy, 1Password…) et conserve ses codes de récupération. La page Profil permet de gérer le 2FA et le mot de passe.
 
-| Ressource | Administrateur | Modérateur |
+| Ressource | Administrateur | Éditeur |
 |---|---|---|
-| Tableau de bord (statistiques) | ✅ | ✅ |
+| Tableau de bord (vue d'ensemble) | ✅ | ✅ |
 | Slides d'accueil (images, titres, ordre, activation) | ✅ | ❌ |
 | Personnel (photos, noms, fonctions, ordre, activation) | ✅ | ❌ |
 | Partenaires (logos, nomination, site web, ordre, activation) | ✅ | ❌ |
@@ -71,15 +72,18 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire*
 | Messages de contact : consulter (l'ouverture marque comme lu) | ✅ | ✅ |
 | Messages de contact : supprimer | ✅ | ❌ |
 | Vidéos (titre, lien YouTube, ordre d'ajout) | ✅ | ❌ |
-| Utilisateurs (création, rôles, mots de passe) | ✅ | ❌ |
+| Utilisateurs (création, rôles, comptes) | ✅ | ❌ |
 | Réglages du site (téléphone, e-mail et horaires de l'en-tête ; informations affichées sur la page Contact ; e-mail destinataire) | ✅ | ❌ |
 | Journal d'activité | ✅ | ❌ |
 
 - **Slides d'accueil** : images du carrousel de la page d'accueil (JPG/PNG/WebP, 6 Mo max, redimensionnées à 1920 px), titre, sous-titre, ordre d'affichage et activation. Les 4 slides historiques sont fournis par `SlideSeeder`.
 - **Personnel** : ajout, modification et suppression des membres dans une liste unique (photo JPG/PNG/WebP redimensionnée à 800 px, nom facultatif, fonction, ordre d'affichage, activation, réordonnancement). Les 16 membres historiques sont fournis par `TeamMemberSeeder` et s'affichent sur `/personnel` par pages de 12 (3 lignes de 4) avec un bouton « Suivant » ; tant que la table est vide, la page publique affiche la liste historique. L'ancienne URL `/personnel-b` redirige en 301 vers `/personnel`.
 - **Partenaires** : logos affichés sur la page `/partenaires` et dans le pied de page (nom, logo JPG/PNG/WebP redimensionné à 600 px, site web facultatif, ordre d'affichage, activation, réordonnancement). Les 11 logos historiques sont fournis par `PartnerSeeder` ; tant que la table est vide, le site affiche la liste historique.
-- **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance), auteur facultatif (« BCPAD » par défaut). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
+- **Tableau de bord** : bandeau d'accueil avec le compte connecté et son rôle, raccourcis (Nouvel article, Messages, Utilisateurs, Réglages, Voir le site), statistiques, derniers articles, derniers messages, suivi des visites (total, aujourd'hui, 7 jours, graphique et explication du calcul) et activité récente. L'interface du backoffice (barre latérale bleu nuit, accents orange, page de connexion) est personnalisée dans `public/assets/css/admin.css`.
+- **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance). **L'auteur est automatiquement le compte connecté** (plus de sélection manuelle) et son nom s'affiche sur le site (« Publié par … »). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
 - **Vidéos** : les vidéos ajoutées dans l'admin alimentent la page `/videos` (grille de cartes avec lecture intégrée de la vidéo YouTube au clic) et le bloc vidéo de l'accueil (la plus récente en façade, les 4 dernières en liste). Les 4 vidéos historiques sont fournies par `VideoSeeder` ; tant que la table est vide, le site affiche la liste historique.
+- **Utilisateurs** : à la création, un mot de passe sécurisé est généré automatiquement, envoyé par e-mail au nouvel utilisateur (gabarit `emails/user-credentials.blade.php`) et affiché **une seule fois** dans une notification de l'administration (il disparaît au rechargement et n'est jamais réaffiché). En modification, un nouveau mot de passe facultatif (8 caractères minimum) peut être défini.
+- **Rôles** : `Administrateur` (tout) et `Éditeur` (articles et consultation des messages ; ancien rôle « modérateur » renommé par migration). Les autres noms de rôles sont définis dans `User::roleOptions()`.
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, slides, membres, partenaires, messages) ainsi que les messages reçus/lus.
 - Un utilisateur ne peut pas supprimer son propre compte ni retirer son propre rôle d'administrateur.
@@ -130,11 +134,11 @@ vendor/bin/pint --format agent
 - **Années d'expérience** : le compteur est calculé automatiquement à partir de l'année de création (`config('bcpad.founded_year')` = 1992) — 28 ans en 2020, 34 ans en 2026 — sur l'accueil, la présentation et la page Contact.
 - **Sécurité** : limitation à 180 requêtes/minute par IP sur les pages publiques, 5 envois/minute sur le formulaire de contact, 5 tentatives/minute sur la connexion admin (Filament).
 - **Pages d'erreur** : pages autonomes aux couleurs du BCPAD (`errors/500`, `errors/503`, `errors/404`), sans dépendance à la base de données ni au layout. En cas de base de données injoignable, le visiteur voit une page « Service momentanément indisponible » (HTTP 503) — jamais la trace technique, même si `APP_DEBUG` est activé. En production, garder `APP_ENV=production` et `APP_DEBUG=false` (valeurs par défaut de `.env.example`).
-- **Compteur de visites** : plus affiché dans le pied de page public ; il est visible dans le tableau de bord de l'admin (statistique « Visites »).
+- **Compteur de visites** : plus affiché dans le pied de page public ; il est détaillé dans le tableau de bord de l'admin. Calcul : une visite = une session de navigateur, comptée une seule fois (clé de session `compteur_de_visite`) sur les pages publiques HTML (GET 200), hors robots, préchargements, redirections, erreurs et administration. Les visites sont agrégées par jour dans la table `visits` ; le total ajoute la base historique reprise de l'ancien compteur (`settings.visits_baseline`, issue de `storage/app/compteur_visites.txt` à la migration).
 
 ## Notes de migration
 
-- Les comptes `admins` sont importés dans `users` (rôles `admin` / `modo`), mots de passe hachés (bcrypt).
+- Les comptes `admins` sont importés dans `users` (rôles `admin` / `editeur`), mots de passe hachés (bcrypt). Si l'adresse de l'auteur d'un ancien article ne correspond à aucun compte, l'article est attribué au premier compte administrateur importé.
 - Les articles sont importés dans `posts` avec leurs IDs d'origine ; les entités HTML héritées (`&eacute;`, `&rsquo;`…) sont décodées à l'import, l'affichage Blade échappe le contenu.
 - Les pages de `Pages/` contenaient chacune un document HTML complet : le layout Blade unique charge désormais une seule fois les CSS/JS communs ; les CSS/JS spécifiques restent poussés par page, dans le même ordre de cascade qu'à l'origine.
 - Rendu public vérifié page par page par captures Playwright avant/après : hauteurs identiques sur les 24 pages inchangées ; la page Contact gagne le formulaire réactivé.
@@ -147,7 +151,7 @@ vendor/bin/pint --format agent
 2. Faire pointer le domaine sur le dossier `public/` (ou placer le contenu de `public/` à la racine web et le reste de l'application hors webroot).
 3. Renseigner `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `DB_*`, `LEGACY_DB_*` le temps de l'import, `MAIL_*` SMTP, `CONTACT_RECIPIENT_EMAIL`).
 4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan db:seed --class=PartnerSeeder --force`, `php artisan db:seed --class=VideoSeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
-5. S'assurer que `public/img/posts` et `storage/` sont inscriptibles par PHP (uploads et compteur de visites).
+5. S'assurer que `public/img/posts` et `storage/` sont inscriptibles par PHP (uploads, journaux et e-mails).
 6. Ne pas déployer `legacy/` ni les fichiers de développement (`tests/`, `node_modules/`, etc.).
 
 ## Plan de migration

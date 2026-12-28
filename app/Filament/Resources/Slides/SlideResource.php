@@ -22,9 +22,9 @@ class SlideResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Contenus';
+    protected static string|UnitEnum|null $navigationGroup = 'Site public';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationLabel(): string
     {

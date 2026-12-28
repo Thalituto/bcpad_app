@@ -26,7 +26,7 @@ class UsersTable
                 TextColumn::make('role')
                     ->label('Rôle')
                     ->badge()
-                    ->formatStateUsing(static fn (string $state): string => $state === User::ROLE_ADMIN ? 'Administrateur' : 'Modérateur')
+                    ->formatStateUsing(static fn (string $state): string => User::roleOptions()[$state] ?? $state)
                     ->color(static fn (string $state): string => $state === User::ROLE_ADMIN ? 'primary' : 'gray'),
                 TextColumn::make('created_at')
                     ->label('Créé le')

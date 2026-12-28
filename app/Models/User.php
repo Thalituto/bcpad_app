@@ -27,7 +27,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public const ROLE_ADMIN = 'admin';
 
-    public const ROLE_MODO = 'modo';
+    public const ROLE_EDITOR = 'editeur';
 
     /**
      * Get the attributes that should be cast.
@@ -51,11 +51,32 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Libellé lisible du rôle.
+     */
+    public function roleLabel(): string
+    {
+        return self::roleOptions()[$this->role] ?? (string) $this->role;
+    }
+
+    /**
+     * Rôles proposés dans l'administration.
+     *
+     * @return array<string, string>
+     */
+    public static function roleOptions(): array
+    {
+        return [
+            self::ROLE_ADMIN => 'Administrateur',
+            self::ROLE_EDITOR => 'Éditeur',
+        ];
+    }
+
+    /**
      * Autorise l'accès au panneau d'administration Filament.
      */
     public function canAccessPanel(Panel $panel): bool
     {
         return $panel->getId() === 'admin'
-            && in_array($this->role, [self::ROLE_ADMIN, self::ROLE_MODO], true);
+            && in_array($this->role, [self::ROLE_ADMIN, self::ROLE_EDITOR], true);
     }
 }
