@@ -83,6 +83,14 @@ class ManageSettings extends Page
                             ->label("Horaires d'ouverture")
                             ->required()
                             ->maxLength(255),
+                    ])
+                    ->footer([
+                        Actions::make([
+                            Action::make('saveHeader')
+                                ->label('Enregistrer l’en-tête')
+                                ->icon(Heroicon::OutlinedCheck)
+                                ->action('saveHeader'),
+                        ]),
                     ]),
                 Section::make('Page Contact — informations affichées')
                     ->description('Coordonnées affichées à côté du formulaire sur la page Contact du site.')
@@ -111,6 +119,14 @@ class ManageSettings extends Page
                             ->label('E-mail — libellé')
                             ->required()
                             ->maxLength(255),
+                    ])
+                    ->footer([
+                        Actions::make([
+                            Action::make('saveContactInfo')
+                                ->label('Enregistrer les informations')
+                                ->icon(Heroicon::OutlinedCheck)
+                                ->action('saveContactInfo'),
+                        ]),
                     ]),
                 Section::make('Formulaire de contact')
                     ->description('Adresse à laquelle sont envoyés les messages saisis sur la page Contact du site.')
@@ -121,6 +137,14 @@ class ManageSettings extends Page
                             ->required()
                             ->maxLength(255)
                             ->helperText('Par défaut : la valeur de CONTACT_RECIPIENT_EMAIL dans le fichier .env.'),
+                    ])
+                    ->footer([
+                        Actions::make([
+                            Action::make('saveContactRecipient')
+                                ->label('Enregistrer l’adresse')
+                                ->icon(Heroicon::OutlinedCheck)
+                                ->action('saveContactRecipient'),
+                        ]),
                     ]),
             ])
             ->statePath('data');
@@ -133,27 +157,34 @@ class ManageSettings extends Page
                 Form::make([
                     EmbeddedSchema::make('form'),
                 ])
-                    ->id('form')
-                    ->livewireSubmitHandler('save')
-                    ->footer([
-                        Actions::make([
-                            Action::make('save')
-                                ->label('Enregistrer')
-                                ->submit('save')
-                                ->keyBindings(['mod+s']),
-                        ]),
-                    ]),
+                    ->id('form'),
             ]);
     }
 
-    public function save(): void
+    /**
+     * Enregistre uniquement le bloc « En-tête du site ».
+     */
+    public function saveHeader(): void
     {
         $state = $this->form->getState();
 
-        Setting::set('contact_email', $state['contact_email']);
         Setting::set('phone', $state['phone']);
         Setting::set('header_email', $state['header_email']);
         Setting::set('opening_hours', $state['opening_hours']);
+
+        Notification::make()
+            ->title('En-tête du site enregistré')
+            ->success()
+            ->send();
+    }
+
+    /**
+     * Enregistre uniquement le bloc « Page Contact — informations affichées ».
+     */
+    public function saveContactInfo(): void
+    {
+        $state = $this->form->getState();
+
         Setting::set('contact_address_title', $state['contact_address_title']);
         Setting::set('contact_address', $state['contact_address']);
         Setting::set('contact_phone', $state['contact_phone']);
@@ -162,7 +193,22 @@ class ManageSettings extends Page
         Setting::set('contact_email_label', $state['contact_email_label']);
 
         Notification::make()
-            ->title('Réglages enregistrés')
+            ->title('Informations de la page Contact enregistrées')
+            ->success()
+            ->send();
+    }
+
+    /**
+     * Enregistre uniquement le bloc « Formulaire de contact » (adresse destinataire).
+     */
+    public function saveContactRecipient(): void
+    {
+        $state = $this->form->getState();
+
+        Setting::set('contact_email', $state['contact_email']);
+
+        Notification::make()
+            ->title('Adresse destinataire enregistrée')
             ->success()
             ->send();
     }

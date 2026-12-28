@@ -227,7 +227,7 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/posts')->assertOk();
         $this->get('/admin/reglages')->assertOk();
-        $this->get('/admin/users')->assertOk();
+        $this->get('/admin/users')->assertForbidden();
     }
 
     public function test_moderator_without_two_factor_can_access_admin_and_only_gets_a_suggestion(): void
@@ -253,11 +253,9 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Configurer dans mon profil');
     }
 
-    public function test_administrator_can_manage_content_settings_activity_and_moderators_only(): void
+    public function test_administrator_can_manage_content_settings_and_activity_but_not_users(): void
     {
-        Mail::fake();
         $superAdmin = $this->superAdmin();
-        $otherAdmin = $this->plainAdmin();
         $moderator = $this->moderator();
         $admin = $this->plainAdmin();
         $this->actingAs($admin);
@@ -272,53 +270,26 @@ class AdminPanelTest extends TestCase
             '/admin/messages',
             '/admin/reglages',
             '/admin/activities',
-            '/admin/users',
-            '/admin/users/create',
-            '/admin/users/'.$moderator->getKey().'/edit',
         ] as $url) {
             $this->get($url)->assertOk();
         }
 
-        // Un administrateur ne peut ni modifier ni supprimer un admin ou le super admin.
+        // Les utilisateurs sont réservés au super administrateur.
+        $this->get('/admin/users')->assertForbidden();
+        $this->get('/admin/users/create')->assertForbidden();
         $this->get('/admin/users/'.$superAdmin->getKey().'/edit')->assertForbidden();
-        $this->get('/admin/users/'.$otherAdmin->getKey().'/edit')->assertForbidden();
-        $this->assertFalse(UserResource::canEdit($superAdmin));
-        $this->assertFalse(UserResource::canEdit($otherAdmin));
-        $this->assertFalse(UserResource::canDelete($superAdmin));
-        $this->assertFalse(UserResource::canDelete($otherAdmin));
-        $this->assertTrue(UserResource::canEdit($moderator));
-        $this->assertTrue(UserResource::canDelete($moderator));
-        $this->assertFalse(UserResource::canDeleteAny());
-
-        // Il peut créer un modérateur, mais pas un administrateur ni un super administrateur.
-        Livewire::test(CreateUser::class)
-            ->fillForm([
-                'name' => 'Modérateur Ajouté Par Admin',
-                'email' => 'modo-ajoute@bcpad.test',
-                'role' => User::ROLE_ADMIN,
-            ])
-            ->call('create')
-            ->assertHasFormErrors(['role']);
-
-        Livewire::test(CreateUser::class)
-            ->fillForm([
-                'name' => 'Modérateur Ajouté Par Admin',
-                'email' => 'modo-ajoute@bcpad.test',
-                'role' => User::ROLE_MODO,
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'modo-ajoute@bcpad.test',
-            'role' => User::ROLE_MODO,
-        ]);
+        $this->get('/admin/users/'.$moderator->getKey().'/edit')->assertForbidden();
+        $this->assertFalse(UserResource::canViewAny());
+        $this->assertFalse(UserResource::canCreate());
+        $this->assertFalse(UserResource::canEdit($moderator));
+        $this->assertFalse(UserResource::canDelete($moderator));
 
         Livewire::test(Dashboard::class)
             ->assertOk()
             ->assertSee('Visites du site')
             ->assertSee('Activité récente')
-            ->assertSee('Utilisateurs');
+            ->assertSee('Réglages')
+            ->assertDontSee('Utilisateurs');
     }
 
     public function test_super_admin_can_manage_admins_and_moderators_but_never_create_a_second_super_admin(): void
@@ -644,7 +615,7 @@ class AdminPanelTest extends TestCase
 
         Livewire::test(ManageSettings::class)
             ->fillForm(['contact_email' => 'contact@bcpad.test'])
-            ->call('save')
+            ->call('saveContactRecipient')
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('settings', ['key' => 'contact_email', 'value' => 'contact@bcpad.test']);
@@ -657,8 +628,37 @@ class AdminPanelTest extends TestCase
 
         Livewire::test(ManageSettings::class)
             ->fillForm(['contact_email' => 'pas-un-email'])
-            ->call('save')
+            ->call('saveContactRecipient')
             ->assertHasFormErrors(['contact_email']);
+    }
+
+    public function test_settings_page_has_one_save_button_per_block_and_each_saves_independently(): void
+    {
+        $this->actingAs($this->superAdmin());
+
+        Livewire::test(ManageSettings::class)
+            ->assertOk()
+            ->assertSee('Enregistrer l’en-tête')
+            ->assertSee('Enregistrer les informations')
+            ->assertSee('Enregistrer l’adresse')
+            ->fillForm([
+                'phone' => '+243 99 11 22 33',
+                'contact_email' => 'nouveau-destinataire@bcpad.test',
+            ])
+            ->call('saveHeader')
+            ->assertHasNoFormErrors();
+
+        // Seul le bloc « En-tête » a été enregistré.
+        $this->assertSame('+243 99 11 22 33', Setting::get('phone'));
+        $this->assertNotSame('nouveau-destinataire@bcpad.test', Setting::contactEmail());
+
+        Livewire::test(ManageSettings::class)
+            ->fillForm(['contact_email' => 'nouveau-destinataire@bcpad.test'])
+            ->call('saveContactRecipient')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('nouveau-destinataire@bcpad.test', Setting::contactEmail());
+        $this->assertSame('+243 99 11 22 33', Setting::get('phone'));
     }
 
     public function test_admin_can_update_header_contact_information_and_site_displays_it(): void
@@ -672,7 +672,7 @@ class AdminPanelTest extends TestCase
                 'opening_hours' => 'Lundi - Vendredi : 9h00 - 17h00',
                 'contact_email' => 'contact@bcpad.test',
             ])
-            ->call('save')
+            ->call('saveHeader')
             ->assertHasNoFormErrors();
 
         $this->assertSame('+243 99 00 00 000', Setting::get('phone'));
@@ -717,6 +717,25 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Créer')
             ->assertDontSee('Ajouter un autre');
+    }
+
+    public function test_super_admin_dashboard_shows_accounts_then_stats_then_security(): void
+    {
+        $superAdmin = $this->superAdmin();
+        $adminWithout2fa = User::factory()->admin()->create(['name' => 'Admin Sans 2FA', 'email' => 'admin-sans-2fa@bcpad.test']);
+        $moderator = $this->moderator();
+
+        $this->actingAs($superAdmin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSeeInOrder(['Comptes utilisateurs', 'Articles publiés', 'Sécurité du backoffice'])
+            ->assertSee('Admin Sans 2FA')
+            ->assertSee('admin-sans-2fa@bcpad.test')
+            ->assertSee('2FA à activer')
+            ->assertSee('2FA active')
+            ->assertSee('Comptes sans 2FA')
+            ->assertSee('Voir le compte')
+            ->assertSee($moderator->name);
     }
 
     public function test_moderator_dashboard_shows_visits_but_not_administration_widgets(): void
@@ -780,7 +799,7 @@ class AdminPanelTest extends TestCase
                 'contact_emails' => 'info@bcpad.test / contact@bcpad.test',
                 'contact_email_label' => 'Écrivez-nous',
             ])
-            ->call('save')
+            ->call('saveContactInfo')
             ->assertHasNoFormErrors();
 
         $this->assertSame('+243 00 00 00 000', Setting::get('contact_phone'));

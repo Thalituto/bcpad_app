@@ -1186,3 +1186,265 @@ body.fi-body:has(.fi-simple-layout) {
 .dark .bcp-2fa__text p {
     color: #CBD5E1;
 }
+
+/* Comptes utilisateurs et sécurité (super administrateur) */
+
+.bcp-pill--blue {
+    background: #EAF1FF;
+    color: #1D4ED8;
+}
+
+.bcp-account-list {
+    display: flex;
+    flex-direction: column;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bcp-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid #EEF2F8;
+}
+
+.bcp-account:first-child {
+    border-top: 0;
+}
+
+.bcp-account__avatar {
+    flex: 0 0 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--bcp-orange), #FF9147);
+    color: #FFFFFF;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.bcp-account__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.bcp-account__name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bcp-navy);
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.bcp-account__name em {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #EAF1FF;
+    color: #1D4ED8;
+    font-size: .64rem;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.bcp-account__mail {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--bcp-muted);
+    font-size: .76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bcp-account__edit {
+    flex-shrink: 0;
+    color: var(--bcp-orange-dark);
+    font-size: .8rem;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.bcp-account__edit:hover {
+    color: var(--bcp-orange);
+    text-decoration: underline !important;
+}
+
+.bcp-security__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.bcp-security__summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.bcp-security__icon {
+    flex: 0 0 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #E8F8EF;
+    color: #12A150;
+}
+
+.bcp-security__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.bcp-security__summary strong {
+    display: block;
+    color: var(--bcp-navy);
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.bcp-security__summary p {
+    margin: 3px 0 0;
+    color: var(--bcp-muted);
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.bcp-security__missing {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #F7F9FC;
+}
+
+.bcp-security__label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--bcp-navy);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.bcp-security__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bcp-security__list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--bcp-navy);
+    font-size: .84rem;
+    font-weight: 500;
+}
+
+.bcp-security__list small {
+    margin-left: 4px;
+    color: var(--bcp-muted);
+    font-size: .72rem;
+}
+
+.bcp-security__action {
+    flex-shrink: 0;
+    color: var(--bcp-orange-dark);
+    font-size: .78rem;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.bcp-security__action:hover {
+    color: var(--bcp-orange);
+    text-decoration: underline !important;
+}
+
+.bcp-security__ok {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #E8F8EF;
+    color: #0E7A3B;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.dark .bcp-pill--blue {
+    background: rgba(37, 99, 235, .2);
+    color: #93B4FF;
+}
+
+.dark .bcp-account {
+    border-top-color: #1E2A44;
+}
+
+.dark .bcp-account__name {
+    color: #F1F5F9;
+}
+
+.dark .bcp-account__name em {
+    background: rgba(37, 99, 235, .2);
+    color: #93B4FF;
+}
+
+.dark .bcp-account__mail {
+    color: #94A3B8;
+}
+
+.dark .bcp-account__edit,
+.dark .bcp-security__action {
+    color: #FF9A52;
+}
+
+.dark .bcp-security__icon {
+    background: rgba(18, 161, 80, .18);
+    color: #4ADE80;
+}
+
+.dark .bcp-security__summary strong,
+.dark .bcp-security__label,
+.dark .bcp-security__list li {
+    color: #F1F5F9;
+}
+
+.dark .bcp-security__summary p,
+.dark .bcp-security__list small {
+    color: #94A3B8;
+}
+
+.dark .bcp-security__missing {
+    background: #0F1A2F;
+}
+
+.dark .bcp-security__ok {
+    background: rgba(18, 161, 80, .18);
+    color: #4ADE80;
+}
+
+@media (max-width: 767.98px) {
+    .bcp-account {
+        flex-wrap: wrap;
+    }
+
+    .bcp-account__body {
+        flex-basis: calc(100% - 48px);
+    }
+
+    .bcp-account__edit {
+        margin-left: auto;
+    }
+}

@@ -48,7 +48,7 @@ class UserResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isSuperAdmin() ?? false;
     }
 
     public static function canViewAny(): bool
@@ -63,44 +63,19 @@ class UserResource extends Resource
 
     public static function canEdit(Model $record): bool
     {
-        $actor = auth()->user();
-
-        if (! $actor instanceof User) {
-            return false;
-        }
-
-        if ($actor->isSuperAdmin()) {
-            return true;
-        }
-
-        // Un administrateur ne peut gérer que les modérateurs.
-        return $actor->isAdmin() && $record->role === User::ROLE_MODO;
+        return static::canAccess();
     }
 
     public static function canDelete(Model $record): bool
     {
-        $actor = auth()->user();
-
-        if (! $actor instanceof User) {
-            return false;
-        }
-
-        // Le super administrateur est unique et ne peut jamais être supprimé.
-        if ($record->isSuperAdmin() || $record->getKey() === $actor->getKey()) {
-            return false;
-        }
-
-        if ($actor->isSuperAdmin()) {
-            return true;
-        }
-
-        // Un administrateur ne peut supprimer que les modérateurs.
-        return $actor->isAdmin() && $record->role === User::ROLE_MODO;
+        return static::canAccess()
+            && ! $record->isSuperAdmin()
+            && $record->getKey() !== auth()->id();
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return static::canAccess();
     }
 
     public static function form(Schema $schema): Schema

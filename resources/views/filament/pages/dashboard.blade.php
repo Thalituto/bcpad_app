@@ -21,6 +21,42 @@
             </div>
         </section>
 
+        @if ($isSuperAdmin && $accounts->isNotEmpty())
+            <section class="bcp-panel bcp-accounts" id="bcp-comptes" aria-labelledby="bcp-accounts-title">
+                <header class="bcp-panel__head">
+                    <div>
+                        <h2 id="bcp-accounts-title">Comptes utilisateurs</h2>
+                        <p>Les comptes qui ont accès à l’administration du site.</p>
+                    </div>
+                    <a href="{{ \App\Filament\Resources\Users\UserResource::getUrl('index') }}" class="bcp-panel__link">Gérer les utilisateurs</a>
+                </header>
+
+                <ul class="bcp-account-list">
+                    @foreach ($accounts as $account)
+                        <li class="bcp-account">
+                            <span class="bcp-account__avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($account->name, 0, 1)) }}</span>
+                            <div class="bcp-account__body">
+                                <span class="bcp-account__name">
+                                    {{ $account->name }}
+                                    @if ($user?->is($account))
+                                        <em>Vous</em>
+                                    @endif
+                                </span>
+                                <span class="bcp-account__mail">{{ $account->email }}</span>
+                            </div>
+                            <span class="bcp-pill {{ $account->isSuperAdmin() ? 'bcp-pill--orange' : ($account->isAdmin() ? 'bcp-pill--blue' : 'bcp-pill--gray') }}">
+                                {{ $account->roleLabel() }}
+                            </span>
+                            <span class="bcp-pill {{ filled($account->getAppAuthenticationSecret()) ? 'bcp-pill--green' : 'bcp-pill--orange' }}">
+                                {{ filled($account->getAppAuthenticationSecret()) ? '2FA active' : '2FA à activer' }}
+                            </span>
+                            <a href="{{ \App\Filament\Resources\Users\UserResource::getUrl('edit', ['record' => $account]) }}" class="bcp-account__edit">Modifier</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if ($showTwoFactorSuggestion)
             <section class="bcp-2fa" aria-label="Suggestion de sécurité">
                 <span class="bcp-2fa__icon">
@@ -48,6 +84,45 @@
                 </a>
             @endforeach
         </section>
+
+        @if ($isSuperAdmin && $security)
+            <section class="bcp-panel bcp-security" id="bcp-securite" aria-labelledby="bcp-security-title">
+                <header class="bcp-panel__head">
+                    <div>
+                        <h2 id="bcp-security-title">Sécurité du backoffice</h2>
+                        <p>Protection des comptes par la double authentification (2FA).</p>
+                    </div>
+                </header>
+
+                <div class="bcp-security__inner">
+                    <div class="bcp-security__summary">
+                        <span class="bcp-security__icon">
+                            <x-filament::icon :icon="\Filament\Support\Icons\Heroicon::OutlinedShieldCheck" />
+                        </span>
+                        <div>
+                            <strong>{{ $security['withTwoFactor'] }} / {{ $security['total'] }} compte{{ $security['total'] > 1 ? 's' : '' }} protégé{{ $security['withTwoFactor'] > 1 ? 's' : '' }} par la 2FA</strong>
+                            <p>Votre compte super administrateur est protégé par la double authentification (obligatoire). Pour les administrateurs et les modérateurs, elle est vivement recommandée.</p>
+                        </div>
+                    </div>
+
+                    @if ($security['withoutTwoFactor']->isNotEmpty())
+                        <div class="bcp-security__missing">
+                            <span class="bcp-security__label">Comptes sans 2FA</span>
+                            <ul class="bcp-security__list">
+                                @foreach ($security['withoutTwoFactor'] as $account)
+                                    <li>
+                                        <span>{{ $account->name }} <small>{{ $account->roleLabel() }}</small></span>
+                                        <a href="{{ \App\Filament\Resources\Users\UserResource::getUrl('edit', ['record' => $account]) }}" class="bcp-security__action">Voir le compte</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @else
+                        <p class="bcp-security__ok">Tous les comptes sont protégés par la double authentification.</p>
+                    @endif
+                </div>
+            </section>
+        @endif
 
         <div class="bcp-grid">
             <section class="bcp-panel bcp-panel--posts">
