@@ -159,7 +159,7 @@ vendor/bin/pint --format agent
 ## Pipeline GitHub Actions (CI / déploiement)
 
 - **Branches** : `dev` pour le développement, `main` pour la production. Les deux branches sont testées par la CI (PHPUnit + Pint sur PHP 8.4) à chaque push et pull request.
-- **Déploiement automatique** : un push (ou merge) sur `main` déclenche le job `deploy` **après succès des tests**, uniquement si la variable GitHub `DEPLOY_ENABLED` vaut `true` (Settings → Secrets and variables → Actions → Variables).
+- **Déploiement automatique** : un push (ou merge) sur `main` — ou un lancement manuel du workflow depuis l'onglet Actions sur `main` — déclenche le job `deploy` **après succès des tests**, uniquement si la variable GitHub `DEPLOY_ENABLED` vaut `true` (Settings → Secrets and variables → Actions → Variables).
 - **Secrets GitHub à créer** (Settings → Secrets and variables → Actions → Secrets) :
   - `SSH_HOST` : hôte SSH o2switch (ex. `bcpad-ongd.org` ou l'adresse fournie par o2switch) ;
   - `SSH_USER` : utilisateur cPanel/SSH ;
