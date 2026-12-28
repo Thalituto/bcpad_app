@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\ManageSettings;
+use App\Filament\Resources\GalleryImages\Pages\CreateGalleryImage;
+use App\Filament\Resources\GalleryImages\Pages\EditGalleryImage;
 use App\Filament\Resources\Members\MemberResource;
 use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
@@ -26,6 +28,7 @@ use App\Filament\Resources\Videos\VideoResource;
 use App\Mail\NewUserCredentials;
 use App\Mail\ResetUserPassword as ResetUserPasswordMail;
 use App\Models\Activity;
+use App\Models\GalleryImage;
 use App\Models\Member;
 use App\Models\Message;
 use App\Models\Partner;
@@ -113,6 +116,8 @@ class AdminPanelTest extends TestCase
             '/admin/users/create',
             '/admin/videos',
             '/admin/videos/create',
+            '/admin/gallery-images',
+            '/admin/gallery-images/create',
             '/admin/activities',
             '/admin/reglages',
             '/admin/profile',
@@ -269,6 +274,8 @@ class AdminPanelTest extends TestCase
             '/admin/members',
             '/admin/partners',
             '/admin/videos',
+            '/admin/gallery-images',
+            '/admin/gallery-images/create',
             '/admin/messages',
             '/admin/reglages',
             '/admin/users',
@@ -438,6 +445,8 @@ class AdminPanelTest extends TestCase
             '/admin/partners/create',
             '/admin/videos',
             '/admin/videos/create',
+            '/admin/gallery-images',
+            '/admin/gallery-images/create',
         ] as $url) {
             $this->get($url)->assertOk();
         }
@@ -494,6 +503,59 @@ class AdminPanelTest extends TestCase
         $this->assertTrue(PostResource::canDelete($post));
         $this->assertFalse(UserResource::canViewAny());
         $this->assertFalse(UserResource::canCreate());
+    }
+
+    public function test_moderator_can_add_edit_and_remove_a_featured_gallery_image(): void
+    {
+        Storage::fake('uploads');
+        $moderator = $this->moderator();
+        $this->actingAs($moderator);
+
+        Livewire::test(CreateGalleryImage::class)
+            ->fillForm([
+                'image' => UploadedFile::fake()->image('realisation.jpg', 1200, 800),
+                'title' => 'Nouvelle réalisation en images',
+                'category' => 'ecoles',
+                'description' => 'Une école construite par le BCPAD.',
+                'is_featured' => true,
+                'position' => 1,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $image = GalleryImage::query()->where('title', 'Nouvelle réalisation en images')->sole();
+        $this->assertSame('ecoles', $image->category);
+        $this->assertTrue($image->is_featured);
+        $this->assertStringStartsWith('assetsgallery/images/galerie/', $image->image);
+        Storage::disk('uploads')->assertExists($image->image);
+        $this->assertDatabaseHas('activities', ['action' => 'gallery.created']);
+
+        $this->get('/galerie')
+            ->assertOk()
+            ->assertSee('Nouvelle réalisation en images')
+            ->assertSee('Écoles')
+            ->assertDontSee('Pont de Luozi, cité de Luozi (Mini-plan)');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Nouvelle réalisation en images')
+            ->assertSee('Une école construite par le BCPAD.');
+
+        // Masquée : disparaît de la galerie et de l'accueil.
+        Livewire::test(EditGalleryImage::class, ['record' => $image->getKey()])
+            ->fillForm(['is_active' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get('/galerie')->assertOk()->assertDontSee('Nouvelle réalisation en images');
+        $this->get('/')->assertOk()->assertDontSee('Nouvelle réalisation en images');
+
+        Livewire::test(EditGalleryImage::class, ['record' => $image->getKey()])
+            ->callAction(DeleteAction::class);
+
+        $this->assertDatabaseMissing('gallery_images', ['id' => $image->getKey()]);
+        $this->assertDatabaseHas('activities', ['action' => 'gallery.deleted']);
     }
 
     public function test_admin_can_create_a_post_with_a_cover_image(): void

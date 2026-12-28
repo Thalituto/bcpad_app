@@ -21,13 +21,13 @@ Site vitrine et backoffice migrés du PHP natif vers Laravel.
 | `app/Http/Controllers/TeamController.php` | Page Personnel (`/personnel`) depuis la table `members` (`/personnel-b` redirige en 301) |
 | `app/Http/Controllers/VideoController.php` | Page Vidéos BCPAD (`/videos`) depuis la table `videos` |
 | `app/Http/Controllers/LegacyRedirectController.php` | Redirections 301 depuis `index.php?page=...` |
-| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Partner`, `Visit`, `Setting`, `Activity` |
+| `app/Models/` | `Post`, `User`, `Message`, `Video`, `Slide`, `Member`, `Partner`, `GalleryImage`, `Visit`, `Setting`, `Activity` |
 | `app/Observers/` | Journal d'activité (articles, utilisateurs, vidéos, slides, membres, partenaires, messages) |
 | `app/Mail/NewContactMessage.php` | Notification e-mail d'un nouveau message de contact |
 | `app/Console/Commands/ImportLegacyContent.php` | Import des comptes et articles depuis la base legacy |
 | `app/Services/VisitCounter.php` | Compteur de visites par jour (table `visits` + reprise du compteur historique), affiché uniquement dans le tableau de bord admin |
 | `app/Http/Middleware/TrackVisit.php` | Enregistre une visite par session sur les pages publiques HTML (hors robots, redirections, erreurs et admin) |
-| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Partenaires, Messages, Utilisateurs, Vidéos, Journal d'activité |
+| `app/Filament/Resources/` | Backoffice : Slides d'accueil, Articles, Personnel, Partenaires, Galerie, Messages, Utilisateurs, Vidéos, Journal d'activité |
 | `app/Filament/Pages/ManageSettings.php` | Réglages du site (coordonnées de l'en-tête, informations de la page Contact, destinataire du formulaire) |
 | `app/Filament/Widgets/StatsOverview.php` | Indicateurs du tableau de bord |
 | `resources/views/layouts/app.blade.php` | Layout unique du site public |
@@ -72,6 +72,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire 
 | Articles : créer, modifier, supprimer | ✅ | ✅ | ✅ |
 | Messages de contact : consulter (l'ouverture marque comme lu), supprimer | ✅ | ✅ | ✅ |
 | Vidéos (titre, lien YouTube, ordre d'ajout) | ✅ | ✅ | ✅ |
+| Galerie (photos, catégories, mise en avant accueil, ordre, activation) | ✅ | ✅ | ✅ |
 | Réglages du site (téléphone, e-mail et horaires de l'en-tête ; informations affichées sur la page Contact ; e-mail destinataire) | ✅ | ✅ | ❌ |
 | Journal d'activité | ✅ | ❌ | ❌ |
 | Utilisateurs : créer et gérer les modérateurs | ✅ | ✅ | ❌ |
@@ -82,6 +83,7 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire 
 - **Partenaires** : logos affichés sur la page `/partenaires` et dans le pied de page (nom, logo JPG/PNG/WebP redimensionné à 600 px, site web facultatif, ordre d'affichage, activation, réordonnancement). Les 11 logos historiques sont fournis par `PartnerSeeder` ; tant que la table est vide, le site affiche la liste historique.
 - **Tableau de bord** : bandeau d'accueil avec le compte connecté et son rôle, raccourcis (Nouvel article, Messages ; Slides d'accueil et Vidéos pour le modérateur ; Utilisateurs et Réglages pour l'administrateur et le super administrateur ; Voir le site) ; le super administrateur voit en plus, dans l'ordre, les comptes utilisateurs, les statistiques puis le bloc Sécurité du backoffice, statistiques, derniers articles, derniers messages, suivi des visites accessible à l'administrateur **et au modérateur** (total, aujourd'hui, 7 jours, graphique et explication du calcul) et activité récente (super administrateur uniquement). L'interface du backoffice (barre latérale bleu nuit pleine hauteur, accents orange, page de connexion) est personnalisée dans `public/assets/css/admin.css`, avec prise en charge du **mode sombre** proposé par Filament (menu utilisateur en haut à droite : Clair / Système / Sombre). La page **Profil** reste accessible depuis ce menu et conserve la barre latérale. Les formulaires de création n'affichent que « Créer » et « Annuler » (bouton « Créer & Ajouter un autre » retiré).
 - **Articles** : éditeur riche, image de couverture (JPG/PNG/WebP, 5 Mo max, redimensionnée à 1600 px de large), brouillon/publié, publication programmée (une date future masque l'article jusqu'à l'échéance). **L'auteur est automatiquement le compte connecté** (plus de sélection manuelle) et son nom s'affiche sur le site (« Publié par … »). Sur le site, la photo de l'article s'affiche en entier et s'agrandit en plein écran au clic.
+- **Galerie** : photos de la galerie `/galerie` et du bloc d'accueil « Quelques réalisations du BCPAD en images » (image JPG/PNG/WebP, 6 Mo max, redimensionnée à 1600 px, légende, catégorie parmi Ponts et routes, Écoles, Centres de santé, Autres bâtiments, Eau et assainissement, Équipements mobiliers, description pour l'accueil, mise en avant sur l'accueil, ordre d'affichage, activation, réordonnancement). Les 33 photos historiques de la galerie et les 4 mises en avant de l'accueil sont fournies par `GallerySeeder` ; tant que la table est vide, le site affiche la galerie historique. Un utilisateur peut ainsi ajouter, modifier, masquer ou supprimer des photos depuis **Admin → Galerie**.
 - **Vidéos** : les vidéos ajoutées dans l'admin alimentent la page `/videos` (grille de cartes avec lecture intégrée de la vidéo YouTube au clic) et le bloc vidéo de l'accueil (la plus récente en façade, les 4 dernières en liste). Les 4 vidéos historiques sont fournies par `VideoSeeder` ; tant que la table est vide, le site affiche la liste historique.
 - **Utilisateurs** : à la création, un mot de passe sécurisé est généré automatiquement, envoyé par e-mail au nouvel utilisateur (gabarit `emails/user-credentials.blade.php`) et affiché **une seule fois** dans une notification de l'administration (il disparaît au rechargement et n'est jamais réaffiché). En modification, un nouveau mot de passe facultatif (8 caractères minimum) peut être défini. Le super administrateur gère tous les comptes (il peut créer des administrateurs et des modérateurs, jamais un autre super administrateur) ; l'administrateur ne voit et ne gère que les modérateurs (le compte super administrateur est exclu de sa liste et inaccessible).
 - **Rôles** : `Super administrateur` (tout, y compris les comptes et le journal d'activité : il est **unique** — il ne peut jamais exister un second super administrateur, et ce compte ne peut être ni supprimé ni rétrogradé), `Administrateur` (tout le contenu, les réglages et la gestion des **modérateurs uniquement** ; il ne voit jamais le compte super administrateur, ne peut ni créer, modifier ni supprimer un administrateur et n'a pas accès au journal d'activité) et `Modérateur` (tout le contenu du site : articles, messages, slides d'accueil, personnel, partenaires et vidéos — mais pas les utilisateurs, les réglages ni le journal d'activité). Les libellés sont définis dans `User::roleOptions()` ; ces règles sont aussi verrouillées côté serveur (`UserResource`, `CreateUser`, `EditUser` et garde-fous du modèle `User`).
@@ -109,6 +111,7 @@ php artisan db:seed --class=SlideSeeder --force
 php artisan db:seed --class=TeamMemberSeeder --force
 php artisan db:seed --class=PartnerSeeder --force
 php artisan db:seed --class=VideoSeeder --force
+php artisan db:seed --class=GallerySeeder --force
 php artisan filament:assets               # publie les assets Filament (non versionnés)
 
 php artisan serve
@@ -130,7 +133,7 @@ vendor/bin/pint --format agent
 - **Accueil** : cartes de services, actualités en cartes compactes (image à gauche), galerie de réalisations, vidéo (vignette cliquable vers YouTube), mission du BCPAD et chiffres clés.
 - **Actualités** : article à la une + grille de cartes, pagination moderne ; page article avec photo entière (non recadrée) et visionneuse plein écran au clic, partage, articles associés.
 - **Contact** : formulaire, encart d'informations (adresse, téléphone, e-mails) paramétrable dans l'admin, photo de localisation sous le formulaire, chiffres clés.
-- **Galeries** : `/galerie`, `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
+- **Galeries** : `/galerie` (alimentée par l'admin via la ressource Galerie), `/tep`, `/loi-organique` et les réalisations de `/maitre-oeuvre` utilisent un composant de galerie moderne (filtres par catégorie, chargement progressif, visionneuse clavier/tactile).
 - **Pages de contenu modernisées** (mêmes composants graphiques que le reste du site : bandeau avec fil d'Ariane, cartes, listes, frise chronologique, grilles de photos, appels à l'action) :
   - Services : Opérateur, Maître d'œuvre (avec galerie de réalisations), Maître d'ouvrage délégué ;
   - Qui sommes-nous : Présentation (photo, cartes BCPAD-CEC / BCPAD-ONGD, organigramme, carte, chiffres clés), Historique (récit + frise « Les grandes dates »), Mission et vision, Valeurs (3 cartes, sans photo), Axes stratégiques (4 OS et objectifs), Organes délibérants (+ document PDF), Personnel (trombinoscope paginé — 3 lignes de 4 par page avec bouton « Suivant » — alimenté par l'admin) ;
@@ -156,7 +159,7 @@ vendor/bin/pint --format agent
 1. Passer le compte en **PHP 8.3 ou 8.4** (cPanel → Sélectionner une version de PHP → Apply).
 2. Faire pointer le domaine sur le dossier `public/` (ou placer le contenu de `public/` à la racine web et le reste de l'application hors webroot).
 3. Renseigner `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `DB_*`, `LEGACY_DB_*` le temps de l'import, `MAIL_*` SMTP, `CONTACT_RECIPIENT_EMAIL`).
-4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan db:seed --class=PartnerSeeder --force`, `php artisan db:seed --class=VideoSeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
+4. `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan bcpad:import-legacy`, `php artisan db:seed --class=SlideSeeder --force`, `php artisan db:seed --class=TeamMemberSeeder --force`, `php artisan db:seed --class=PartnerSeeder --force`, `php artisan db:seed --class=VideoSeeder --force`, `php artisan db:seed --class=GallerySeeder --force`, `php artisan filament:assets`, puis `php artisan optimize`.
 5. S'assurer que `public/img/posts` et `storage/` sont inscriptibles par PHP (uploads, journaux et e-mails).
 6. Ne pas déployer `legacy/` ni les fichiers de développement (`tests/`, `node_modules/`, etc.).
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GalleryImage;
 use App\Models\Post;
 use App\Models\Slide;
 use App\Models\Video;
@@ -39,6 +40,7 @@ class HomeController extends Controller
             'posts' => $posts,
             'slides' => $this->slidesForView($slides),
             'videos' => Video::visible(),
+            'galleryHighlights' => GalleryImage::highlights(),
         ]);
     }
 

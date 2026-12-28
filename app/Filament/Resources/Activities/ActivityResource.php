@@ -124,6 +124,9 @@ class ActivityResource extends Resource
             'partner.created' => 'Partenaire ajouté',
             'partner.updated' => 'Partenaire modifié',
             'partner.deleted' => 'Partenaire supprimé',
+            'gallery.created' => 'Photo de galerie ajoutée',
+            'gallery.updated' => 'Photo de galerie modifiée',
+            'gallery.deleted' => 'Photo de galerie supprimée',
         ];
     }
 

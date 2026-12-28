@@ -120,38 +120,34 @@
     </section>
 
     {{-- ==================== RÉALISATIONS EN IMAGES ==================== --}}
-    @php
-        $galleryHighlights = [
-            ['number' => '01', 'title' => 'C.S. Monga', 'image' => '/assetsgallery/images/galleryhome/gmonga.jpg', 'text' => 'Le Centre de santé Monga se situe dans le Bas-Uélé ; le projet était financé par le Ministère du Plan, Japon 2019.'],
-            ['number' => '02', 'title' => 'Pont Luozi', 'image' => '/assetsgallery/images/galleryhome/galpont.jpg', 'text' => 'Construit dans la cité de Luozi, financé par le Ministère du Plan.'],
-            ['number' => '03', 'title' => 'Forage Nsundi Kapita Longo', 'image' => '/assetsgallery/images/galleryhome/gforage.jpg', 'text' => 'Forage Nsundi Kapita Longo, Luozi / Ministère du Plan.'],
-            ['number' => '04', 'title' => 'ITP Lubau Mbanza-Ngoyo', 'image' => '/assetsgallery/images/galleryhome/gecole.jpg', 'text' => 'École construite à Mbanza-Ngoyo, financée par World Vision / BCECO-PRISS.'],
-        ];
-    @endphp
-    <section class="m-section m-gallery" aria-labelledby="home-gallery-title">
-        <div class="container">
-            <header class="m-head">
-                <div class="m-head__text">
-                    <span class="m-head__rule"></span>
-                    <h2 id="home-gallery-title">Quelques réalisations du BCPAD en images</h2>
-                </div>
-                <a href="{{ route('pages.gallerybcpad') }}" class="m-link m-link--arrow m-head__link">Voir la galerie <i class="ti-arrow-right"></i></a>
-            </header>
+    @if ($galleryHighlights->isNotEmpty())
+        <section class="m-section m-gallery" aria-labelledby="home-gallery-title">
+            <div class="container">
+                <header class="m-head">
+                    <div class="m-head__text">
+                        <span class="m-head__rule"></span>
+                        <h2 id="home-gallery-title">Quelques réalisations du BCPAD en images</h2>
+                    </div>
+                    <a href="{{ route('pages.gallerybcpad') }}" class="m-link m-link--arrow m-head__link">Voir la galerie <i class="ti-arrow-right"></i></a>
+                </header>
 
-            <div class="m-gallery-grid">
-                @foreach ($galleryHighlights as $item)
-                    <a href="{{ route('pages.gallerybcpad') }}" class="m-gallery-card">
-                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
-                        <div class="m-gallery-card__caption">
-                            <span class="m-gallery-card__number">{{ $item['number'] }}</span>
-                            <h3>{{ $item['title'] }}</h3>
-                            <p>{{ $item['text'] }}</p>
-                        </div>
-                    </a>
-                @endforeach
+                <div class="m-gallery-grid">
+                    @foreach ($galleryHighlights as $item)
+                        <a href="{{ route('pages.gallerybcpad') }}" class="m-gallery-card">
+                            <img src="{{ $item->imageUrl() }}" alt="{{ $item->title }}" loading="lazy">
+                            <div class="m-gallery-card__caption">
+                                <span class="m-gallery-card__number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <h3>{{ $item->title }}</h3>
+                                @if (filled($item->description))
+                                    <p>{{ $item->description }}</p>
+                                @endif
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     {{-- ==================== VIDÉO ==================== --}}
     @php $featuredVideo = $videos->first(); @endphp

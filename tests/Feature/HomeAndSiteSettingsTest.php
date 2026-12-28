@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\GalleryImage;
 use App\Models\Partner;
 use App\Models\Setting;
 use App\Models\Slide;
@@ -154,6 +155,42 @@ class HomeAndSiteSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('Liens Important')
             ->assertDontSee('>Support</a>', false);
+    }
+
+    public function test_gallery_page_and_home_gallery_use_legacy_photos_then_admin_photos(): void
+    {
+        // Table vide : les photos historiques s'affichent.
+        $this->get('/galerie')
+            ->assertOk()
+            ->assertSee('Quelques réalisations du BCPAD en images')
+            ->assertSee('Pont de Luozi, cité de Luozi (Mini-plan)')
+            ->assertSee('data-gallery', false);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Quelques réalisations du BCPAD en images')
+            ->assertSee('C.S. Monga');
+
+        // Photos gérées dans l'admin : la galerie et l'accueil reflètent la base.
+        GalleryImage::factory()->featured()->create([
+            'title' => 'Réalisation gérée en admin',
+            'description' => 'Description affichée sur l’accueil.',
+            'category' => 'sante',
+            'image' => 'assetsgallery/images/galleryhome/gmonga.jpg',
+            'position' => 1,
+        ]);
+
+        $this->get('/galerie')
+            ->assertOk()
+            ->assertSee('Réalisation gérée en admin')
+            ->assertSee('Centres de santé')
+            ->assertDontSee('Pont de Luozi, cité de Luozi (Mini-plan)');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Réalisation gérée en admin')
+            ->assertSee('Description affichée sur l’accueil.')
+            ->assertDontSee('C.S. Monga');
     }
 
     public function test_inner_pages_no_longer_reference_the_old_hero_photo(): void

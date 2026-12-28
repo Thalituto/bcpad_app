@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\PostController;
@@ -32,7 +33,6 @@ $staticPages = [
     'realisation' => 'realisations',
     'services' => 'services',
     'activites' => 'activites',
-    'gallerybcpad' => 'galerie',
     'contact' => 'contact',
 ];
 
@@ -50,6 +50,7 @@ Route::middleware(['throttle:public-site', TrackVisit::class])->group(function (
     Route::get('/actualites/{post}', [PostController::class, 'show'])->whereNumber('post')->name('actualites.show');
 
     Route::get('/personnel', [TeamController::class, 'index'])->name('pages.personelbcpad');
+    Route::get('/galerie', [GalleryController::class, 'index'])->name('pages.gallerybcpad');
     Route::get('/videos', [VideoController::class, 'index'])->name('pages.videos');
     Route::redirect('/personnel-b', '/personnel', 301)->name('pages.personelbcpadb');
 
