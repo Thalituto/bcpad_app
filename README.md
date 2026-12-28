@@ -88,7 +88,11 @@ Connexion : `/admin/login`. **La double authentification (TOTP) est obligatoire 
 - **Messages** : le badge de la barre latérale indique le nombre de messages non lus. Un e-mail de notification est envoyé à l'adresse définie dans **Réglages** (ou, à défaut, dans `CONTACT_RECIPIENT_EMAIL` du `.env`), avec l'adresse du visiteur en `Reply-To`.
 - **Journal d'activité** : trace les créations, modifications et suppressions (articles, utilisateurs, vidéos, slides, membres, partenaires, messages) ainsi que les messages reçus/lus.
 - Un utilisateur ne peut pas supprimer son propre compte ni modifier son propre rôle. Le compte super administrateur est unique et ne peut être ni supprimé ni rétrogradé.
-- En cas de perte d'accès : `php artisan make:filament-user` pour recréer un compte, puis `php artisan tinker` pour lui donner le rôle `superadmin` si besoin.
+- **Créer ou déplacer le super administrateur** : commande dédiée (respecte l'unicité du rôle) :
+  - créer le compte : `php artisan bcpad:superadmin admin@exemple.org --name="Nom Prénom" --password="MotDePasseSolide"` (sans options, la commande demande l'e-mail, le nom et le mot de passe ; sans `--password` en mode non interactif, un mot de passe est généré et affiché une seule fois) ;
+  - promouvoir un compte existant (si aucun super administrateur n'existe) : `php artisan bcpad:superadmin admin@exemple.org` ;
+  - transférer le rôle vers un autre compte : `php artisan bcpad:superadmin nouveau@exemple.org --transfer` (l'ancien super administrateur devient administrateur).
+  - En cas de perte d'accès : `php artisan make:filament-user` pour recréer un compte, puis `php artisan bcpad:superadmin son@email` (ou `--transfer` si un super administrateur existe déjà).
 
 ## Démarrage local
 
