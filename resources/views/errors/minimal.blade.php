@@ -42,15 +42,6 @@
             text-align: center;
             overflow: hidden;
         }
-        .card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: #F27420;
-        }
         .logo {
             display: flex;
             align-items: center;
